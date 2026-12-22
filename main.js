@@ -417,7 +417,7 @@ function boot() {
     camera.position.set(c.pos[0] + ptr.sx * .7 * par + ik * 4, c.pos[1] - ptr.sy * .4 * par + Math.sin(time * .6) * .03, c.pos[2] + ik * 16);
     look.set(c.at[0] + ptr.sx * .3 * par, c.at[1] - ptr.sy * .15 * par, c.at[2]);
     camera.lookAt(look);
-    S?.feel(clamp(p / 4), vel);
+    S?.feel(clamp(p / 4), vel); S?.section(Math.min(3, Math.round(p)));
 
     // pantallas: miran a la cámara, se agrandan al pasar el cursor, se van al cruzarlas
     const inWork = !inCase && p > CH.work - .3 && p < CH.work + 1, g = gAt(p), wk = sstep(CH.work - .6, CH.work - .1, p) * (1 - sstep(CH.work + 1, CH.work + 1.2, p));
@@ -545,10 +545,11 @@ function boot() {
       gsap.set(b, { x: x0, y: y - 30 * pato.k });
       gsap.timeline().to(b, { x: r.right, duration: 1 + d / 520, ease: "power2.out" })
         .to(b, { keyframes: [{ y, duration: .25, ease: "power2.in" }, { y: y - 14, duration: .2, ease: "power2.out" }, { y, duration: .2, ease: "power2.in" }, { y: y - 5, duration: .12 }, { y, duration: .12 }] }, 0);
-      S?.blip(900, .05, .08); };
+      S?.roll(1 + d / 520); };
     const YEAR = [() => pato.chef(), () => pato.chart(), () => pato.cricket(rollBall), () => pato.torero(), () => pato.demo(), () => pato.campfire()];
     patoFree = () => pato.point(null);
     patoReady = () => stage !== "load" && !root.classList.contains("in-case") && +pato.svg.style.opacity > .5;
+    let lastStep = 0, wasHop = false;
     patoTick = (dt, p) => {
       let tg, vis = 1, walk, mode = "stand";
       if (stage === "load") { ldS += (ldV - ldS) * Math.min(1, dt * 6); if (ldV >= 1 && ldS > .97) ldD = Math.min(1, ldD + dt / DROP); const s = slide.set(ldS, ldD); tg = s.tg; mode = s.mode; walk = s.walk ?? 0; if (s.face) pato.facing = s.face; }
@@ -558,7 +559,7 @@ function boot() {
         tg = { x: r.left + r.width * (nSteps > 1 ? pathG(p) / (nSteps - 1) : 0), y: r.top }; walk = Math.abs(vel) > .02 ? 1 : 0;
         const pg = pathG(p), j = Math.round(pg); // al detenerse en un año, hace su gesto una vez
         if (Math.abs(vel) > .02 || Math.abs(pg - j) > .25) { if (yearDone >= 0) { pato.clearProps(); dropBall(); } yearDone = -1; } // al moverse guarda la utilería
-        else if (Math.abs(vel) < .004 && Math.abs(pg - j) < .06 && j !== yearDone && !pato.busy) { yearDone = j; pato.facing = 1; YEAR[j % YEAR.length]?.(); }
+        else if (Math.abs(vel) < .004 && Math.abs(pg - j) < .06 && j !== yearDone && !pato.busy) { yearDone = j; pato.facing = 1; YEAR[j % YEAR.length]?.(); S?.chime(j); }
         vis = sstep(CH.path + .1, CH.path + .22, p) * (1 - sstep(PB + .03, PB + .1, p)); }
       else if (p > CH.contact + .05) { tg = onWord($(".talk > span")); vis = sstep(CH.contact + .1, CH.contact + .3, p);
         if (!wrote && vis > .9) { wrote = true; pato.say(t("write"), 2.4); pato.wave(2); } }
@@ -573,6 +574,9 @@ function boot() {
         if (!pato.hop && !pato.windup && Math.hypot(tg.x - pato.pos.x, tg.y - pato.pos.y) < 6) errand.arrive(); }
       // escondido se mueve sin saltar; a la vista, brinca con su física
       pato.update(dt, { ...tg, walk, rail: stage === "load" || vis < .3 || (p > CH.work + 1.04 && p < PB + .1) }, mode);
+      // sonidos de Pato: un paso por zancada, un golpe al caer y la fogata mientras está sentado junto al fuego
+      const stp = Math.floor(pato.phase / Math.PI); if (stp !== lastStep && pato.walk > .35 && !pato.hop) S?.step(); lastStep = stp;
+      if (wasHop && !pato.hop) S?.land(); wasHop = !!pato.hop; S?.crackle(pato.fx === "fire");
       pato.svg.style.opacity = vis.toFixed(3);
     };
   }
