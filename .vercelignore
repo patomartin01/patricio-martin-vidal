@@ -1,18 +1,11 @@
-# Solo se publica el sitio: lo demás (respaldos, grabaciones crudas, herramientas, notas) se queda local
-/*
-!/index.html
-!/main.js
-!/pato.js
-!/projects.js
-!/sound.js
-!/i18n.js
-!/styles.css
-!/favicon.svg
-!/videos/
-!/media/
-/media/*
-!/media/navana/
-/media/navana/*
-!/media/navana/modelo/
-!/.gitignore
-!/.vercelignore
+# Se queda local: respaldos, grabaciones crudas, herramientas, notas y archivos sin usar
+_backup
+demos
+tools
+covers
+fonts
+inventario.md
+media/rec
+media/navana/*.jpg
+media/navana/*.mp4
+.git
