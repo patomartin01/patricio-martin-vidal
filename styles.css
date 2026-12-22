@@ -54,6 +54,10 @@ img, video { display: block; max-width: 100%; }
 .name { font-weight: 700; }
 .role, .where { color: var(--mute); }
 .where { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+/* México: al pasar el cursor dice la nacionalidad */
+.tip { position: relative; cursor: default; }
+.tip::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); padding: 6px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; white-space: nowrap; opacity: 0; transform: translate(-50%, -4px); pointer-events: none; transition: opacity .25s, transform .25s var(--ease); }
+.tip:hover::after, .tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 2.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
 .nav { display: flex; gap: 18px; align-items: center; }
@@ -255,13 +259,15 @@ img, video { display: block; max-width: 100%; }
   .stop { grid-template-columns: 1fr; } .st-kind { text-align: left; } .st-n { padding: 0; } .st-name { white-space: normal; font-size: clamp(36px, 11vw, 56px); }
   .top { grid-template-columns: 1fr auto; }
   .role, .where, .nav > a { display: none; }
-  .boom { width: 34px; height: 26px; left: calc(50% - 30px); bottom: auto; top: calc(var(--edge) - 4px); }
-  .lamp { width: 30px; height: 18px; right: auto; left: calc(50% + 12px); top: calc(var(--edge) + 1px); } /* en el hueco del encabezado: abajo choca con el nombre y arriba con los títulos */
+  .boom { display: none; } /* en celular el sonido no aporta y la bocina estorbaba en el encabezado */
+  .lamp { width: 30px; height: 18px; right: auto; left: calc(50% - 15px); top: calc(var(--edge) + 1px); } /* en el hueco del encabezado: abajo choca con el nombre y arriba con los títulos */
   .nav { gap: 12px; }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hint, .work-hint { display: none; }
-  .rows button { grid-template-columns: 32px minmax(0, 1fr); }
-  .r-kind, .r-org { display: none; }
+  .rows button { grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; padding: 14px 0; }
+  .r-name { font-size: clamp(38px, 11.5vw, 56px); }
+  .r-kind { grid-column: 2; font-size: 13px; } .r-org { display: none; }
+  .index { padding-top: calc(var(--edge) + 156px); } /* debajo del selector Espacio / Índice */
   .steps li { grid-template-columns: minmax(0, 1fr); align-content: end; }
   .nv-text, .cs { grid-template-columns: minmax(0, 1fr); }
   .nv-links { grid-column: 1; }

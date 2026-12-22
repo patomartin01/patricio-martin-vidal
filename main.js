@@ -45,6 +45,7 @@ const applyLang = () => {
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $("#snd").setAttribute("aria-label", t(S?.on ? "soundMute" : "soundAct"));
   $("#lamp").setAttribute("aria-label", t(root.dataset.theme === "dark" ? "lightOn" : "lightOff"));
+  $(".where .tip").dataset.tip = t("citizen");
   buildSteps(); buildRows(); fitAll();
   if (cur >= 0) fillCase(cur);
 };

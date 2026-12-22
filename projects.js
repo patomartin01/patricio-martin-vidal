@@ -9,12 +9,13 @@ window.PROJECTS = [
     video: "videos/navana.mp4", raw: true, cover: "media/navana/modelo/portada.jpg", // último modelo (D154, dic 2026); video = sus fotos con zoom lento (tools/navana_video.py), sin intro que recortar
     gallery: ["media/navana/modelo/entrada.jpg", "media/navana/modelo/fogata.jpg", "media/navana/modelo/interior.jpg", "media/navana/modelo/claro.jpg"],
     why: "I love nature and real connections. That’s why I’m building Navana: cabins in nature.",
+    problem: "Staying in nature in Mexico meant improvised glamping or a boutique at about 500 USD a night. Nothing in between.",
     built: "The tools to run it and decide with data: Navana OS for operations and a competitor tracker for rates and occupancy.",
-    role: "TBD",
+    role: "Founder and CEO: business model and finances. I built the tools to run it with AI. The public site is by Cakao Studio.",
     stack: "",
-    result: "TBD",
+    result: "More than 350 landowners on the waitlist.",
     url: "",
-    es: { line: "Cabañas en la naturaleza",
+    es: { result: "Más de 350 dueños de terreno en lista de espera.", role: "Fundador y CEO: modelo de negocio y finanzas. Las herramientas para operarlo las construí yo con IA. El sitio público es de Cakao Studio.", problem: "Quedarse en la naturaleza en México era glamping improvisado o una boutique de unos 500 USD la noche. Nada en medio.", line: "Cabañas en la naturaleza",
       why: "Me encanta la naturaleza y las conexiones reales. Por eso construyo Navana: cabañas en la naturaleza.",
       built: "Las herramientas para operarlo y decidir con datos: Navana OS para la operación y un monitoreo de competencia para tarifas y ocupación." },
     // las herramientas de Navana viven dentro de su caso, no como proyectos aparte
@@ -26,11 +27,11 @@ window.PROJECTS = [
         video: "videos/navana-os.mp4", cover: "videos/navana-os.jpg", gallery: [], // grabación: mapa (lista borrosa), tarifas, insights, mercado anónimo
         problem: "Bookings, cleaning, door codes, leads and investor relations lived across spreadsheets and chats.",
         built: "An internal admin on top of the public site: lead pipeline, bookings, cleaning, smart-lock PINs, market intelligence and investor tools, behind role-based access.",
-        role: "TBD · co-built with a partner, confirm modules with Pato",
+        role: "I designed it and built it with a partner.",
         stack: "React · TypeScript · Vite · Supabase (RLS, RPC, Edge Functions) · Vercel",
-        result: "TBD",
+        result: "It’s how we run Navana: leads, bookings, cleaning and investors in one place.",
         url: "",
-        es: { line: "Sistema operativo para una startup de cabañas",
+        es: { result: "Es con lo que operamos Navana: leads, reservas, limpieza e inversionistas en un solo lugar.", role: "Lo diseñé y lo construí con un socio.", line: "Sistema operativo para una startup de cabañas",
           problem: "Reservas, limpieza, códigos de puerta, leads y relación con inversionistas vivían entre hojas de cálculo y chats.",
           built: "Un admin interno sobre el sitio público: pipeline de leads, reservas, limpieza, PINs de cerraduras inteligentes, inteligencia de mercado y herramientas para inversionistas, con acceso por roles." }
       },
@@ -41,7 +42,7 @@ window.PROJECTS = [
         video: "videos/benchmark.mp4", cover: "videos/benchmark.jpg",
         problem: "The financial model of a cabin startup ran on occupancy and rate assumptions. Nobody knew if the direct competitor was actually full, or at what price.",
         built: "A collector in plain Python that snapshots a competitor’s public availability twice a day across 7 locations and 120 nights, plus a dashboard that turns it into plain-language reads: weekend fill, rate curves and measured occupancy vs. the model. It feeds the Market module of Navana OS.",
-        role: "TBD · confirm with Pato",
+        role: "I designed and built it end to end.",
         stack: "Python 3.12 (standard library) · CSV/gzip · vanilla JS + SVG · Supabase Edge Function",
         result: "Running since Dec 15, 2026. About 880 searches per run, zero errors in the first four runs. Occupancy reads are still preliminary.",
         url: "",
@@ -60,9 +61,9 @@ window.PROJECTS = [
     video: "videos/opalo.mp4", cover: "videos/opalo.jpg",
     problem: "Non-technical professionals use AI to ask questions, not to build anything that saves them work.",
     built: "A six-module 1:1 live program, from setting up Claude, GitHub and Vercel to a RAG search engine and a capstone, using a 70/20/10 method. Plus a platform to publish courses, invite students and schedule live sessions.",
-    role: "TBD",
+    role: "I designed the program, teach it and built the platform.",
     stack: "Next.js 15 · React · Supabase · Resend · Google Calendar API · Three.js",
-    result: "TBD",
+    result: "Live, with students taking the program.",
     url: "https://opalo-alpha.vercel.app",
     es: { line: "Programa de mentoría práctica en IA",
       problem: "Profesionistas no técnicos usan la IA para hacer preguntas, no para construir algo que les ahorre trabajo.",
@@ -74,11 +75,11 @@ window.PROJECTS = [
     line: "AI workshop campaign",
     draft: true,
     video: "videos/ai-superpowers.mp4", cover: "videos/ai-superpowers.jpg",
-    problem: "TBD",
+    problem: "Every workshop started from scratch: invitation, sign-up and follow-up.",
     built: "Landing page, email invitation and an AI profiler for a workshop on AI agents and no-code development.",
-    role: "TBD",
+    role: "I designed and built it for Xertica.",
     stack: "HTML · Node · Apps Script · Cloud Run · Gemini",
-    result: "TBD",
+    result: "It became the template to launch each new workshop.",
     url: "https://xertica-workshop-ai-superpowers.vercel.app",
     es: { line: "Campaña de talleres de IA",
       built: "Landing, invitación por correo y un perfilador con IA para un taller de agentes de IA y desarrollo sin código." }
@@ -89,13 +90,13 @@ window.PROJECTS = [
     line: "Landing and CRM for a FinOps service",
     draft: true,
     video: "videos/msp-finops.mp4", cover: "videos/msp-finops.jpg",
-    problem: "TBD",
+    problem: "Variable cloud costs take predictability away from a company’s finances.",
     built: "Public landing page and an internal CRM portal for a cloud FinOps managed service.",
-    role: "TBD",
+    role: "I designed and built it for Xertica.",
     stack: "HTML · JavaScript · Firebase · Vercel",
-    result: "TBD",
+    result: "Landing live, with its prospect portal.",
     url: "https://xertica-msp-finops.vercel.app",
-    es: { line: "Landing y CRM para un servicio FinOps",
+    es: { result: "Landing en línea, con su portal de prospectos.", role: "La diseñé y la construí para Xertica.", problem: "Los costos variables de la nube le quitan predictibilidad a las finanzas de una empresa.", line: "Landing y CRM para un servicio FinOps",
       built: "Landing pública y un portal CRM interno para un servicio administrado de FinOps en la nube." }
   }
   ,{
@@ -106,11 +107,11 @@ window.PROJECTS = [
     video: "videos/herramienta-commit.mp4", cover: "videos/herramienta-commit.jpg",
     problem: "Every client’s contracts and cloud consumption lived in spreadsheets.",
     built: "A console that crosses each account’s GCP consumption with its commits and contracts, with progress, risk lights and AI-drafted proposals. Company sign-in only.",
-    role: "TBD",
+    role: "I designed and built it for Xertica’s sales team.",
     stack: "React · Vite · Express on Cloud Run · Firestore · Google Sheets · Gemini",
     result: "Validated against the master sheet: 3,488 rows, zero mismatched cells (Dec 2026).",
     url: "",
-    es: { line: "Consumo de nube contra contratos, para el equipo comercial",
+    es: { role: "La diseñé y la construí para el equipo comercial de Xertica.", line: "Consumo de nube contra contratos, para el equipo comercial",
       problem: "Los contratos y el consumo de nube de cada cliente vivían en hojas de cálculo.",
       built: "Una consola que cruza el consumo de GCP de cada cuenta con sus commits y contratos, con avance, semáforos de riesgo y propuestas armadas con IA. Solo se entra con cuenta de la empresa.",
       result: "Validada contra la hoja maestra: 3,488 filas sin una sola celda distinta (dic 2026)." }
@@ -121,13 +122,13 @@ window.PROJECTS = [
     line: "Brand and pre-launch site for an empanada kiosk",
     draft: true,
     video: "videos/apeto.mp4", cover: "videos/apeto.jpg", gallery: ["covers/apeto-personaje.jpg", "covers/apeto-menu.jpg"],
-    problem: "TBD",
+    problem: "A new brand had to be born with a face and a voice before opening day.",
     built: "Brand book, pre-launch landing and a four-phase social plan for a puff-pastry empanada kiosk in Mexico City. Reference images and the character sketch were made with AI (Gemini); an illustrator redraws them in vector.",
-    role: "TBD",
+    role: "Brand, site and social plan, made with AI.",
     stack: "Vite · GSAP · Lenis · Gemini (images) · HyperFrames",
-    result: "TBD",
+    result: "Brand and site ready for opening.",
     url: "",
-    es: { line: "Marca y web de preapertura para un kiosko de empanadas",
+    es: { result: "Marca y sitio listos para la apertura.", role: "Marca, sitio y plan de redes, hechos con IA.", problem: "Una marca nueva tenía que nacer con cara y voz antes de abrir.", line: "Marca y web de preapertura para un kiosko de empanadas",
       built: "Manual de marca, landing de preapertura y un plan de redes en cuatro fases para un kiosko de empanadas de hojaldre en la CDMX. Las imágenes de referencia y el boceto del personaje se hicieron con IA (Gemini); un ilustrador los pasa a vector." }
   }
   ,{
@@ -138,11 +139,11 @@ window.PROJECTS = [
     video: "videos/nao.mp4", cover: "videos/nao.jpg",
     problem: "Organizing group rides on dirt roads happened across chats.",
     built: "A garage, crews with invite codes, route proposals and voting, rides with RSVP and checklist, maps and live route recording. Web and mobile app.",
-    role: "TBD",
+    role: "I designed and built it.",
     stack: "Next.js · Supabase · Capacitor · MapLibre · Web Push",
-    result: "TBD",
+    result: "Live on the web and as a mobile app.",
     url: "https://nao-club-three.vercel.app",
-    es: { line: "App para rodadas en grupo de moto de terracería",
+    es: { result: "En línea como web y como app móvil.", role: "La diseñé y la construí.", line: "App para rodadas en grupo de moto de terracería",
       problem: "Organizar rodadas en grupo por terracería pasaba entre chats.",
       built: "Garaje, crews con clave de invitación, propuesta y votación de rutas, rodadas con confirmación y checklist, mapas y grabación de ruta en vivo. Web y app móvil." }
   }
@@ -152,13 +153,13 @@ window.PROJECTS = [
     line: "Operations dashboard for a padel club",
     draft: true,
     video: "videos/padelite.mp4", cover: "videos/padelite.jpg",
-    problem: "TBD",
+    problem: "A club loses bookings after hours: on a Sunday at 9 pm people book somewhere else.",
     built: "A demo for a five-court club in Mexico City: today’s schedule, the agent’s inbox, occupancy, players, competitors and channels. Sample data.",
-    role: "TBD",
+    role: "I designed the proposal and built the dashboard with the Ascenta team.",
     stack: "Next.js · Tailwind · Zustand · Recharts",
-    result: "TBD",
+    result: "A working demo, ready to show the club.",
     url: "",
-    es: { line: "Tablero de operación para un club de pádel",
+    es: { result: "Una demo que ya funciona, lista para enseñarle al club.", role: "Diseñé la propuesta y construí el tablero con el equipo de Ascenta.", problem: "Un club pierde reservas fuera de horario: un domingo a las 9 pm la gente reserva en otro lado.", line: "Tablero de operación para un club de pádel",
       built: "Una demo para un club de 5 canchas en la CDMX: agenda del día, bandeja del agente, ocupación, jugadores, competencia y canales. Con datos de ejemplo." }
   }
   ,{
@@ -167,17 +168,20 @@ window.PROJECTS = [
     line: "Architecture portfolio",
     draft: true,
     video: "videos/andrea.mp4", cover: "covers/andrea.jpg",
-    problem: "Her portfolio lived in a 168 MB PDF.",
+    problem: "Her work lived in a PDF nobody scrolled to the end.",
     built: "A site for an architect’s work from 2023 to 2026: a 3D scene that changes shape as you scroll, projects that open from their image and a category filter.",
-    role: "TBD",
+    role: "I designed and built the site.",
     stack: "HTML · CSS · JavaScript · Three.js · GSAP · Lenis · Vercel",
-    result: "TBD",
+    result: "Her work now opens like a walk through her projects, not a file to download.",
     url: "https://portafolio-andrea-jet.vercel.app",
-    es: { line: "Portafolio de arquitectura",
-      problem: "Su portafolio vivía en un PDF de 168 MB.",
+    es: { result: "Su obra ahora se recorre como un paseo por sus proyectos, no como un archivo que descargar.", role: "Diseñé y construí el sitio.", line: "Portafolio de arquitectura",
+      problem: "Su obra vivía en un PDF que nadie terminaba de recorrer.",
       built: "Un sitio para la obra de una arquitecta de 2023 a 2026: una escena 3D que cambia de forma con el scroll, proyectos que se abren desde su imagen y filtro por categoría." }
   }
 ];
+// orden en que se muestran
+const ORDER = ["navana", "herramienta-commit", "andrea", "nao", "opalo", "ai-superpowers", "apeto", "padelite", "msp-finops"];
+window.PROJECTS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 // tipo de trabajo y para quién, para el índice
 const KIND = { navana: ["Proyecto propio", "Own venture", "Navana"], benchmark: ["Datos", "Data", "Navana"], "navana-os": ["Producto", "Product", "Navana"], opalo: ["Educación", "Education", "Ópalo"],
   "ai-superpowers": ["Campaña", "Campaign", "Xertica"], "msp-finops": ["Campaña", "Campaign", "Xertica"], "herramienta-commit": ["Herramienta interna", "Internal tool", "Xertica"],
