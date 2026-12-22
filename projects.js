@@ -46,7 +46,7 @@ window.PROJECTS = [
         stack: "Python 3.12 (standard library) · CSV/gzip · vanilla JS + SVG · Supabase Edge Function",
         result: "Running since Dec 15, 2026. About 880 searches per run, zero errors in the first four runs. Occupancy reads are still preliminary.",
         url: "",
-        es: { line: "Monitoreo de competencia para una startup de cabañas",
+        es: { role: "Lo diseñé y lo construí de punta a punta.", line: "Monitoreo de competencia para una startup de cabañas",
           problem: "El modelo financiero de una startup de cabañas dependía de supuestos de ocupación y tarifa. Nadie sabía si el competidor directo de verdad se llenaba, ni a qué precio.",
           built: "Un recolector en Python puro que toma dos veces al día la disponibilidad pública de un competidor en 7 ubicaciones y 120 noches, y un tablero que lo traduce a lecturas claras: llenado de fin de semana, curvas de tarifa y ocupación medida contra el modelo. Alimenta el módulo de Mercado de Navana OS.",
           result: "Corriendo desde el 15 de diciembre de 2026. Unas 880 búsquedas por corrida y cero errores en las primeras cuatro. Las lecturas de ocupación todavía son preliminares." }
@@ -65,7 +65,7 @@ window.PROJECTS = [
     stack: "Next.js 15 · React · Supabase · Resend · Google Calendar API · Three.js",
     result: "Live, with students taking the program.",
     url: "https://opalo-alpha.vercel.app",
-    es: { line: "Programa de mentoría práctica en IA",
+    es: { role: "Diseñé el programa, lo doy y construí la plataforma.", result: "En línea y con alumnos tomando el programa.", line: "Programa de mentoría práctica en IA",
       problem: "Profesionistas no técnicos usan la IA para hacer preguntas, no para construir algo que les ahorre trabajo.",
       built: "Un programa en vivo 1:1 de seis módulos, desde configurar Claude, GitHub y Vercel hasta un buscador con RAG y un proyecto final, con método 70/20/10. Más una plataforma para publicar cursos, invitar alumnos y agendar sesiones en vivo." }
   },
@@ -81,7 +81,7 @@ window.PROJECTS = [
     stack: "HTML · Node · Apps Script · Cloud Run · Gemini",
     result: "It became the template to launch each new workshop.",
     url: "https://xertica-workshop-ai-superpowers.vercel.app",
-    es: { line: "Campaña de talleres de IA",
+    es: { problem: "Cada taller empezaba de cero: invitación, registro y seguimiento.", role: "Lo diseñé y lo construí para Xertica.", result: "Quedó como la plantilla para lanzar cada taller nuevo.", line: "Campaña de talleres de IA",
       built: "Landing, invitación por correo y un perfilador con IA para un taller de agentes de IA y desarrollo sin código." }
   },
   {
