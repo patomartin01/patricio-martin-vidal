@@ -535,11 +535,14 @@ function boot() {
       if (g.ph === "up") { const u = Math.min(1, L.t / clamp(H / 340, .6, 2)), ph = H * u / 9, st = Math.floor(ph / Math.PI);
         if (st !== g.st) { g.st = st; S?.step(); } if (u >= 1) { pato.facing = 1; errand.hit(); to("flip"); }
         return { tg: { x: g.x, y: g.y0 - H * u, phase: ph }, mode: "climb", rail: 1 }; }
-      if (g.ph === "flip") { const u = clamp((L.t - .35) / .3, 0, 1); if (u > 0) rope(hook + (g.y0 - hook) * (1 - (1 - u) ** 2)); if (L.t > .8) { rLad.style.opacity = 0; S?.whoosh(false); to("down"); }
+      if (g.ph === "flip") { if (L.t > .45) { rLad.style.opacity = 0; g.hy = hook + 78 * k; to("wait"); }
         return { tg: { x: g.x, y: g.top, phase: H / 9 }, mode: "climb", rail: 1 }; }
-      if (g.ph === "down") { const u = Math.min(1, L.t / clamp(Math.sqrt(H) / 24, .45, 1)); rope(g.y0, Math.sin(L.t * 14) * 4 * (1 - u));
+      if (g.ph === "wait") { const u = clamp((L.t - .5) / .3, 0, 1); if (u > 0) rope(hook + (g.y0 - hook) * (1 - (1 - u) ** 2));
+        if (L.t > .95) { S?.whoosh(false); to("down"); }
+        return { tg: { x: g.x, y: g.hy }, mode: "hang", rail: 1 }; }
+      if (g.ph === "down") { const D = g.y0 - g.hy, u = Math.min(1, L.t / clamp(Math.sqrt(D) / 24, .45, 1)); rope(g.y0, Math.sin(L.t * 14) * 4 * (1 - u));
         if (u >= 1) { S?.land(); to("off"); }
-        return { tg: { x: g.x, y: g.top + H * u * u }, mode: "hang", rail: 1 }; }
+        return { tg: { x: g.x, y: g.hy + D * u * u }, mode: "hang", rail: 1 }; }
       const u = Math.min(1, L.t / .35); rope(g.y0 - (g.y0 - hook) * u * u); if (u >= 1) errand.end();
       return { tg: { x: g.x, y: g.y0 } };
     };
@@ -547,7 +550,11 @@ function boot() {
     pato.idleWait = 1e9; // sin gestos de aburrimiento: solo actúa cuando hay razón
     pato.pos = { x: parseFloat(getComputedStyle(root).getPropertyValue("--edge")) || 24, y: lineY() };
     let li = 0;
-    pato.hit.addEventListener("click", () => { if (pato.busy) return; pato.flip(); S?.boing(); const ls = t("pokes"); pato.say(ls[li++ % ls.length], 1.6); });
+    // un pique: cosquillas y risa; muchos seguidos (5 en 2.5 s): se enoja y tira golpes hacia la pantalla
+    let picks = [];
+    pato.hit.addEventListener("click", () => { if (pato.angry) return; const now = performance.now(); picks = picks.filter(q => now - q < 2500); picks.push(now);
+      if (picks.length >= 5) { picks = []; pato.box(() => S?.land()); pato.say(t("mad"), 1.6); return; }
+      pato.tickle(); [880, 760, 900, 700].forEach((hz, j) => setTimeout(() => S?.blip(hz, .05, .1), j * 90)); const ls = t("laugh"); pato.say(ls[li++ % ls.length], 1.1); });
     addEventListener("pointermove", ev => { const hy = pato.pos.y - 70 * pato.k;
       pato.look.x = clamp((ev.clientX - pato.pos.x) / 120, -2.6, 2.6) * pato.facing; pato.look.y = clamp((ev.clientY - hy) / 160, -1.8, 1.8); });
     // parado sobre la última letra: línea base real (sonda) menos la altura de mayúscula de Archivo (~.70 em)
@@ -578,7 +585,7 @@ function boot() {
       const fs = parseFloat(getComputedStyle(el).fontSize) * (el.offsetWidth ? r.width / el.offsetWidth : 1), a = accGlyph(fs, getComputedStyle(el).fontFamily);
       if (!a) return onWord(el);
       return { x: i.getBoundingClientRect().left + a.x, y: pr.top - a.up }; };
-    const hero = $(".hero .giant"); let accPrev = 0;
+    const hero = $(".hero .giant"); let hung = false, onAcc = false, accPrev = 0;
     let wrote = false, yearDone = -1;
     // 2016 negocios: martillo · 2022 corporativo: se rasca la cabeza con los números · 2023 Hult Prize: marometa
     // 2024 Barcelona: mira alrededor · 2026 Xertica: manos a la cintura, listo · hoy Navana: saluda
@@ -600,8 +607,16 @@ function boot() {
       if (stage === "load") { ldS += (ldV - ldS) * Math.min(1, dt * 6); if (ldV >= 1 && ldS > .97) ldD = Math.min(1, ldD + dt / DROP); const s = slide.set(ldS, ldD); tg = s.tg; mode = s.mode; walk = s.walk ?? 0; if (s.face) pato.facing = s.face; }
       else if (p < .75) { tg = onAccent($(".hero .giant > span"));
         // si las persianas mueven el acento, Pato se va con él: se tambalea y, si se sacude fuerte, se agacha y se agarra
-        const [ox, vx] = hero.smearAt?.(tg.y) || [0, 0]; tg = { x: tg.x + ox, y: tg.y }; rig = Math.abs(ox) > .5 || pato.wob > .05 ? 1 : 0;
-        const sp = Math.abs(vx) / pato.k; pato.wob = Math.max(pato.wob - dt * .9, clamp(sp / 9, 0, 1)); if (Math.abs(vx) > .3) pato.wobDir = Math.sign(vx); accPrev = ox; }
+        const [ox, vx] = hero.smearAt?.(tg.y) || [0, 0]; tg = { x: tg.x + ox, y: tg.y };
+        // ya parado en el acento: va pegado a él cuadro por cuadro, sin resorte ni retraso
+        // el sacudón se mide con lo que de verdad se corre el acento (cuadro a cuadro) y con qué tan lejos está de su lugar
+        const d = (ox - accPrev) / Math.max(dt * 60, .5) / pato.k; accPrev = ox; if (Math.abs(d) > .2) pato.wobDir = Math.sign(d);
+        pato.wob = Math.max(pato.wob - dt * .9, clamp(Math.max(Math.abs(d) / 7, Math.abs(ox) / pato.k / 70), 0, 1));
+        hung = pato.wob > .5 || (hung && pato.wob > .15);
+        const ty = tg.y + (hung ? 78 * pato.k : 0); if (hung) mode = "hang";
+        // ya parado en el acento: va pegado a él (x exacta) mientras siga ahí; solo la altura se acomoda suave al colgarse o subirse
+        if (!errand && !pato.hop && !pato.windup && (onAcc || Math.hypot(tg.x - pato.pos.x, ty - pato.pos.y) < 8 * pato.k)) { onAcc = true; pato.pos.x = tg.x; pato.pos.y += (ty - pato.pos.y) * Math.min(1, dt * 12); rig = 1; }
+        tg = { x: tg.x, y: ty }; }
       else if (p < CH.work + 1.04) { tg = onWord(stName); vis = index.hidden ? 1 : 0; } // brinca al nombre de cada proyecto
       else if (p >= CH.work + 1.04 && p < PB + .1) { const r = railEl.getBoundingClientRect(); // camina sobre la línea del tiempo
         tg = { x: r.left + r.width * (nSteps > 1 ? pathG(p) / (nSteps - 1) : 0), y: r.top }; walk = Math.abs(vel) > .02 ? 1 : 0;
@@ -613,7 +628,7 @@ function boot() {
         if (!wrote && vis > .9) { wrote = true; pato.say(t("write"), 2.4); pato.wave(2); } }
       else { tg = { x: pato.pos.x, y: pato.pos.y }; vis = 0; }
       if (p < CH.contact - .2) wrote = false;
-      if (p >= .75 || errand) pato.wob = 0;
+      if (p >= .75 || errand) { pato.wob = 0; hung = onAcc = false; }
       if (yearDone >= 0 && (p < PA - .12 || p > PB + .1)) { pato.clearProps(); dropBall(); yearDone = -1; }
       if (errand?.lamp) { const o = lampRun(dt, errand.lamp); tg = o.tg; mode = o.mode || "stand"; rig = o.rail; walk = undefined; vis = 1; }
       else if (errand) { const r = errand.el.getBoundingClientRect(), left = r.left > innerWidth / 2; // se para del lado que tenga espacio

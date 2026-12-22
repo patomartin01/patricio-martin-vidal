@@ -35,7 +35,9 @@ window.I18N = {
     caseProblem: "El problema", caseWhy: "Por qué", caseBuilt: "Lo que construí", caseRole: "Mi rol", caseStack: "Con qué", caseResult: "Resultado", casePart: "Herramienta", of: "de", tbd: "Por confirmar",
     openSite: "Abrir sitio", close: "Cerrar", next: "Siguiente", view: "Abrir",
     hi: "Hola, soy Pato.", write: "Escríbeme.",
-    pokes: ["¡Ey!", "Cosquillas.", "Por aquí.", "Sigo construyendo.", "Ya casi llegamos."]
+    pokes: ["¡Ey!", "Cosquillas.", "Por aquí.", "Sigo construyendo.", "Ya casi llegamos."],
+    laugh: ["¡Jajaja!", "¡Jijiji, cosquillas!", "¡Jajaja, ya!"],
+    mad: "¡Ya estuvo!"
   },
   en: {
     title: "Patricio Martín Vidal · I build with AI",
@@ -72,6 +74,8 @@ window.I18N = {
     caseProblem: "The problem", caseWhy: "Why", caseBuilt: "What I built", caseRole: "My role", caseStack: "Built with", caseResult: "Result", casePart: "Tool", of: "of", tbd: "To be confirmed",
     openSite: "Open live site", close: "Close", next: "Next", view: "Open",
     hi: "Hi, I’m Pato.", write: "Write me.",
-    pokes: ["Hey!", "That tickles.", "This way.", "Still building.", "Almost there."]
+    pokes: ["Hey!", "That tickles.", "This way.", "Still building.", "Almost there."],
+    laugh: ["Hahaha!", "Hehe, that tickles!", "Haha, stop!"],
+    mad: "That’s it!"
   }
 };

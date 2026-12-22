@@ -25,7 +25,7 @@ window.Pato = (() => {
       this.lastAct = -1; this.idleWait = 10;
       this.phase = 0; this.walk = 0; this.facing = 1; this.t = 0;
       this.look = { x: 0, y: 0 }; this.blink = 1;
-      this.act = { sl: 0, el: 0, sr: 0, er: 0, head: 0, kr: 0, hr: 0, lean: 0, eyeX: 0, y: 0, spin: 0, pf: 0, b: 0, cape: 0, scr: 0 }; // capas de actuación
+      this.act = { sl: 0, el: 0, sr: 0, er: 0, head: 0, kr: 0, hr: 0, lean: 0, eyeX: 0, y: 0, spin: 0, pf: 0, b: 0, cape: 0, scr: 0, z: 0 }; this.angry = 0; // capas de actuación
       this.busy = false; this.idleFor = 0; this.visible = false;
 
       const svg = document.createElementNS(NS, "svg");
@@ -99,6 +99,25 @@ window.Pato = (() => {
         .to(a, { y: 0, duration: .25, ease: "bounce.out" })
         .to(a, { sl: 0, sr: 0, el: 0, er: 0, duration: .4, ease: "elastic.out(1, .6)" }, "-=.1");
       this.play(tl); this.say("Whoa.", 1);
+    }
+    // cosquillas: se tapa la panza con los dos brazos y se dobla de risa
+    tickle() {
+      this.cur?.kill(); const a = this.act, tl = gsap.timeline();
+      tl.to(a, { sl: -4, el: -132, sr: 4, er: 132, head: -6, duration: .14, ease: "power2.out" })
+        .to(this, { blink: .3, duration: .1 }, "<");
+      for (let i = 0; i < 7; i++) tl.to(a, { lean: i % 2 ? 4 : -10, y: i % 2 ? 0 : -3, duration: .07, ease: "sine.inOut" });
+      tl.to(a, { sl: 0, el: 0, sr: 0, er: 0, head: 0, lean: 0, y: 0, duration: .45, ease: "elastic.out(1, .6)" }).to(this, { blink: 1, duration: .15 }, "<");
+      return this.play(tl);
+    }
+    // ya fueron muchas: se enoja, cejas fruncidas, guardia de boxeo y suelta golpes hacia la pantalla
+    box(onPunch) {
+      this.cur?.kill(); const a = this.act, tl = gsap.timeline();
+      tl.set(this, { angry: 1 }).to(a, { sl: 16, el: 98, sr: 44, er: 162, hr: -13, kr: -15, lean: 8, head: 4, duration: .25, ease: "back.out(2)" });
+      for (let i = 0; i < 6; i++) { const f = i % 2 === 0, k = f ? { sl: 66, el: -22 } : { sr: 114, er: 22 }, g = f ? { sl: 16, el: 98 } : { sr: 44, er: 162 };
+        tl.to(a, { ...k, z: .16, lean: 16, duration: .09, ease: "power3.out" }).add(() => { onPunch?.(); this.sqv += .06; })
+          .to(a, { ...g, z: 0, lean: 8, duration: .16, ease: "power2.inOut" }).to({}, { duration: .06 }); }
+      tl.to(a, { sl: 0, el: 0, sr: 0, er: 0, hr: 0, kr: 0, lean: 0, head: 0, duration: .5, ease: "elastic.out(1, .6)" }, "+=.25").set(this, { angry: 0 });
+      return this.play(tl);
     }
     flip() {
       this.cur?.kill(); const a = this.act, tl = gsap.timeline();
@@ -254,7 +273,7 @@ window.Pato = (() => {
       // en la compu: sentado, las dos manos al teclado
       if (this.tool === "laptop") { sl = 62; el = -48; sr = 30; er = 32; }
       // tambaleo sobre algo que se mueve: brazos como molino; si se sacude fuerte, se agacha y se agarra
-      const wb = this.wob || 0, grab = wb > .5 && !air && !sit;
+      const wb = this.mode === "hang" ? 0 : this.wob || 0, grab = false;
       if (wb > .04 && !air && !sit) { if (grab) { hl = 60; kl = -120; hr = 50; kr = -105; sl = 14; el = -6; sr = -6; er = 6; }
         else { const s = Math.sin(this.t * 13) * 40 * wb; sl = 100 + s; el = -10; sr = -100 + Math.sin(this.t * 13 + 2) * 40 * wb; er = 10; hl = 14; hr = -16; kl = kr = 0; } }
       if (this.tool === "pan") { sl = 68; el = -24; }
@@ -280,7 +299,8 @@ window.Pato = (() => {
         `M ${f(hip[0])} ${f(hip[1])} Q ${f(lerp(hip[0], neck[0], .5) + this.lean * .15)} ${f(lerp(hip[1], neck[1], .5))} ${f(neck[0])} ${f(neck[1])}`,
         hose(lh, le, sh), hose(sh, re, rh),
         `M ${f(hc[0] - R)} ${f(hc[1])} A ${R} ${R * 1.06} 0 1 1 ${f(hc[0] + R)} ${f(hc[1])} A ${R} ${R * 1.06} 0 1 1 ${f(hc[0] - R)} ${f(hc[1])}`,
-        this.toolPath(lh, sl + el, hip), this.hatPath(hc), this.fxPath()].join(" ");
+        this.toolPath(lh, sl + el, hip), this.hatPath(hc), this.fxPath(),
+        this.angry ? `M ${f(hc[0] - 7)} ${f(hc[1] - 5.5)} L ${f(hc[0] - 1.6)} ${f(hc[1] - 2.4)} M ${f(hc[0] + 7)} ${f(hc[1] - 5.5)} L ${f(hc[0] + 1.6)} ${f(hc[1] - 2.4)}` : ""].join(" ");
       this.prop.setAttribute("d", this.propPath(lh));
       this.line.setAttribute("d", d); this.hit.setAttribute("d", d);
       if (this.drawn < 1) { const L = 420; this.line.style.strokeDasharray = L; this.line.style.strokeDashoffset = L * (1 - this.drawn); }
@@ -292,7 +312,7 @@ window.Pato = (() => {
       const sy = clamp(1 - this.sq, .72, 1.3), sx = 1 / Math.sqrt(sy);
       this.rig.setAttribute("transform", `translate(0 ${f(a.y)}) rotate(${f(this.lean * .35 + a.spin + this.roll)} 0 ${this.mode === "slide" ? -3 : -40}) scale(${f(sx * this.facing)} ${f(sy)})`);
       const k = this.k;
-      const sc = this.scale;
+      const sc = this.scale * (1 + this.act.z);
       this.svg.style.transform = `translate3d(${(this.pos.x - 60 * k).toFixed(1)}px, ${(this.pos.y - 100 * k).toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
       // la burbuja va a su derecha; si no cabe en pantalla, a su izquierda
       const bw = this.bubble.offsetWidth, right = this.pos.x + 16 * k * sc + bw < innerWidth - 8;
