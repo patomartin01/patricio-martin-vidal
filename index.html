@@ -29,6 +29,14 @@
     <span class="lang" role="group" aria-label="Idioma / Language">
       <button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
     </span>
+    <span class="ctrls" role="group" aria-label="Ajustes">
+      <button type="button" class="boom" id="snd" aria-pressed="false" aria-label="Activar sonido">
+        <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M8 4.5V3h8v1.5"/><rect x="1.5" y="4.5" width="21" height="11" rx="2.2"/><circle class="spk" cx="7.2" cy="10" r="2.7"/><circle class="spk" cx="16.8" cy="10" r="2.7"/></svg>
+      </button>
+      <button type="button" class="lamp" id="lamp" aria-pressed="false" aria-label="Apagar la luz">
+        <svg viewBox="0 0 24 18" aria-hidden="true"><rect x="1.5" y="2.5" width="21" height="13" rx="3"/><g class="sw-rock"><rect x="7" y="5" width="10" height="8" rx="1.2"/><path class="sw-lit" d="M8 6h4v6H8z"/></g></svg>
+      </button>
+    </span>
   </nav>
 </header>
 
@@ -91,20 +99,6 @@
 <div class="cursor" aria-hidden="true"><span data-t="view">Abrir</span></div>
 
 <!-- el caso se cuenta dentro del mismo mundo: la pantalla del proyecto queda detrás y la historia corre encima -->
-<button type="button" class="boom" id="snd" aria-pressed="false" aria-label="Activar sonido">
-  <svg viewBox="0 0 64 48" aria-hidden="true">
-    <path class="b-body" d="M18 14V9a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v5M6 16h52a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V18a2 2 0 0 1 2-2z"/>
-    <circle cx="18" cy="29" r="7"/><circle cx="18" cy="29" r="2"/><circle cx="46" cy="29" r="7"/><circle cx="46" cy="29" r="2"/><path d="M28 22h8M28 26h8"/>
-    <path class="b-w b-w1" d="M62 22q4 7 0 14"/><path class="b-w b-w2" d="M2 22q-4 7 0 14"/>
-  </svg>
-</button>
-<button type="button" class="lamp" id="lamp" aria-pressed="false" aria-label="Apagar la luz">
-  <svg viewBox="0 0 40 24" aria-hidden="true">
-    <rect x="1" y="1" width="38" height="22" rx="4"/>
-    <circle cx="5.5" cy="12" r="1.1"/><path d="M4.7 11.2l1.6 1.6"/><circle cx="34.5" cy="12" r="1.1"/><path d="M33.7 11.2l1.6 1.6"/>
-    <g class="sw-rock"><rect x="12" y="5" width="16" height="14" rx="1.5"/><path class="sw-lit" d="M13.5 6.5h5.5v11h-5.5z"/><path d="M20 5v14"/></g>
-  </svg>
-</button>
 <div class="case" id="case" role="dialog" aria-modal="true" aria-labelledby="case-name" hidden>
   <div class="case-bar">
     <span class="case-n" id="case-n"></span>

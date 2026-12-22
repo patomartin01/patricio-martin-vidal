@@ -19,7 +19,7 @@ window.I18N = {
       ["2023", "El que funda", "Cofundé Sumum, un SaaS de educación financiera para bancos y fintechs. Ganamos el Hult Prize México y competimos en Mumbai entre las 360 mejores de más de 10,000 startups."],
       ["2024", "El que invierte", "En Barcelona: máster en Venture Capital y Private Equity en la UIC. Analista en June Ventures, estructurando un fondo regulado."],
       ["2026", "El que construye", "En Xertica construyo agentes y herramientas de IA para el equipo comercial, doy demos y capacito al equipo en usarlas."],
-      ["Hoy", "Todo junto", "Navana: cabañas en la naturaleza. Lo opero, lo financio y lo construyo con mis propias herramientas."]
+      ["Hoy", "Todo junto", "Navana: cabañas en la naturaleza. Lo opero, levanto el capital y lo construyo con mis propias herramientas."]
     ],
     navanaText: "Me encanta la naturaleza y las conexiones reales. Por eso construyo Navana: cabañas en la naturaleza.",
     navanaNote: "Cabaña en 3D por Cakao Studio",
@@ -56,7 +56,7 @@ window.I18N = {
       ["2023", "The founder", "I co-founded Sumum, a financial-education SaaS for banks and fintechs. We won Hult Prize Mexico and competed in Mumbai among the top 360 of 10,000+ startups."],
       ["2024", "The investor", "In Barcelona: master’s in Venture Capital and Private Equity at UIC. Analyst at June Ventures, structuring a regulated fund."],
       ["2026", "The builder", "At Xertica I build AI agents and tools for the sales team, run demos and train the team to use them."],
-      ["Now", "All of it", "Navana: cabins in nature. I run it, finance it and build it with my own tools."]
+      ["Now", "All of it", "Navana: cabins in nature. I run it, raise the capital and build it with my own tools."]
     ],
     navanaText: "I love nature and real connections. That’s why I’m building Navana: cabins in nature.",
     navanaNote: "3D cabin by Cakao Studio",

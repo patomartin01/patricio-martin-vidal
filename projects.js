@@ -11,11 +11,11 @@ window.PROJECTS = [
     why: "I love nature and real connections. That’s why I’m building Navana: cabins in nature.",
     problem: "Staying in nature in Mexico meant improvised glamping or a boutique at about 500 USD a night. Nothing in between.",
     built: "The tools to run it and decide with data: Navana OS for operations and a competitor tracker for rates and occupancy.",
-    role: "Founder and CEO: business model and finances. I built the tools to run it with AI. The public site is by Cakao Studio.",
+    role: "Founder and CEO: business model, finances and fundraising. I built the tools to run it with AI. The public site is by Cakao Studio.",
     stack: "",
     result: "More than 350 landowners on the waitlist.",
     url: "",
-    es: { result: "Más de 350 dueños de terreno en lista de espera.", role: "Fundador y CEO: modelo de negocio y finanzas. Las herramientas para operarlo las construí yo con IA. El sitio público es de Cakao Studio.", problem: "Quedarse en la naturaleza en México era glamping improvisado o una boutique de unos 500 USD la noche. Nada en medio.", line: "Cabañas en la naturaleza",
+    es: { result: "Más de 350 dueños de terreno en lista de espera.", role: "Fundador y CEO: modelo de negocio, finanzas y levantamiento de capital. Las herramientas para operarlo las construí yo con IA. El sitio público es de Cakao Studio.", problem: "Quedarse en la naturaleza en México era glamping improvisado o una boutique de unos 500 USD la noche. Nada en medio.", line: "Cabañas en la naturaleza",
       why: "Me encanta la naturaleza y las conexiones reales. Por eso construyo Navana: cabañas en la naturaleza.",
       built: "Las herramientas para operarlo y decidir con datos: Navana OS para la operación y un monitoreo de competencia para tarifas y ocupación." },
     // las herramientas de Navana viven dentro de su caso, no como proyectos aparte

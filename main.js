@@ -46,7 +46,7 @@ const applyLang = () => {
   $("#snd").setAttribute("aria-label", t(S?.on ? "soundMute" : "soundAct"));
   $("#lamp").setAttribute("aria-label", t(root.dataset.theme === "dark" ? "lightOn" : "lightOff"));
   $(".where .tip").dataset.tip = t("citizen");
-  $("#about").innerHTML = (t("about") || []).map(([h, l]) => `<div><h3>${h}</h3><ul>${l.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
+  $("#about").innerHTML = (t("about") || []).map(([h, l], ci) => `<div style="--c:${ci}"><h3><span>${h}</span><sup>${String(l.length).padStart(2, "0")}</sup></h3><ul>${l.map((x, k) => `<li style="--k:${k}"><span>${x}</span></li>`).join("")}</ul></div>`).join("");
   buildSteps(); buildRows(); fitAll();
   if (cur >= 0) fillCase(cur);
 };
@@ -599,3 +599,31 @@ function boot() {
         .add(() => { ld.remove(); gsap.set(".hero .giant", { clipPath: "none" }); });
     } });
 }
+
+// persianas en el nombre: al pasar el cursor, franjas horizontales nítidas se corren con la velocidad del mouse y regresan con resorte
+(() => {
+  const h1 = document.querySelector(".hero .giant");
+  if (!h1 || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
+  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="smear" x="-8%" y="0" width="116%" height="100%" color-interpolation-filters="sRGB"><feImage id="smear-map" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
+  const fe = document.getElementById("smear-map"), dm = fe.nextElementSibling;
+  const N = 9, H = 180, c = document.createElement("canvas"); c.width = 1; c.height = H; // una columna: cada renglón es una franja, sin bordes borrosos
+  const g = c.getContext("2d"), pos = new Float32Array(N), vel = new Float32Array(N), MAX = .06; // corrimiento máximo: 6% del ancho
+  let last = null, run = false;
+  addEventListener("pointermove", e => {
+    const r = h1.getBoundingClientRect(), v = (e.clientY - r.top) / r.height;
+    if (e.clientX < r.left || e.clientX > r.right || v < -.1 || v > 1.1) { last = null; return; }
+    if (last) { const dx = (e.clientX - last) / r.width;
+      for (let k = 0; k < N; k++) { const f = Math.max(0, 1 - Math.abs((k + .5) / N - v) * 2.4); vel[k] += dx * 2.2 * f * f; } }
+    last = e.clientX;
+    if (!run) { run = true; h1.style.filter = "url(#smear)"; requestAnimationFrame(tick); }
+  });
+  function tick() {
+    let e = 0;
+    for (let k = 0; k < N; k++) { vel[k] += -pos[k] * .09; vel[k] *= .8; pos[k] = Math.max(-MAX, Math.min(MAX, pos[k] + vel[k])); e += Math.abs(pos[k]) + Math.abs(vel[k]); }
+    const img = g.createImageData(1, H), d = img.data;
+    for (let y = 0; y < H; y++) { const k = Math.min(N - 1, (y / H * N) | 0), i = y * 4; d[i] = 128 + 127 * pos[k] / MAX; d[i + 1] = 128; d[i + 2] = 128; d[i + 3] = 255; }
+    g.putImageData(img, 0, 0); fe.setAttribute("href", c.toDataURL());
+    const w = h1.getBoundingClientRect().width; dm.setAttribute("scale", (w * MAX * 2).toFixed(1));
+    if (e > .0004) requestAnimationFrame(tick); else { run = false; h1.style.filter = ""; pos.fill(0); vel.fill(0); }
+  }
+})();
