@@ -183,17 +183,17 @@ const sndSet = on => { if (!on) S?.toggle(false); S?.set(on); if (on) S?.toggle(
   boom.setAttribute("aria-pressed", on); boom.setAttribute("aria-label", t(on ? "soundMute" : "soundAct"));
   boom.classList.remove("press"); void boom.offsetWidth; boom.classList.add("press"); };
 // mandado: Pato brinca hasta el objeto, lo presiona y entonces pasa lo que pediste (si no está a la vista, pasa directo)
-const sendPato = (el, act, msg, lamp) => {
+const sendPato = (el, act, msg, kind) => {
   if (!patoReady()) return act();
   const end = () => { if (!errand) return; clearTimeout(errand.to); errand.off?.(); errand = null; patoFree(); };
-  errand = { el, msg, at: 0, lamp: lamp ? {} : null, end, to: setTimeout(() => { if (!errand.at) act(); end(); }, lamp ? 9000 : 3500), // por si no llega
+  errand = { el, msg, at: 0, lamp: kind === "lamp" ? {} : null, chute: kind === "chute" ? {} : null, end, to: setTimeout(() => { if (!errand.at) act(); end(); }, kind ? 9000 : 3500), // por si no llega
     hit: () => { if (errand.at) return; errand.at = 1; act(); errand.say(); },
     arrive: () => { if (errand.at) return; clearTimeout(errand.to); errand.hit(); setTimeout(end, 1300); } };
 };
 boom.addEventListener("click", () => {
   if (errand) return;
   const on = !S?.on; if (on) S?.prime();
-  sendPato(boom, () => sndSet(on), t(on ? "soundHi" : "soundBye"));
+  sendPato(boom, () => sndSet(on), t(on ? "soundHi" : "soundBye"), "chute");
 });
 // el foco: Pato jala el cordón y se apaga o prende la luz
 const lamp = $("#lamp"), theme = { v: root.dataset.theme === "dark" ? 1 : 0 };
@@ -208,7 +208,7 @@ if (theme.v) { lamp.setAttribute("aria-pressed", true); lamp.setAttribute("aria-
 lamp.addEventListener("click", () => {
   if (errand) return;
   const dark = root.dataset.theme !== "dark";
-  sendPato(lamp, () => themeSet(dark), t(dark ? "darkHi" : "lightHi"), true);
+  sendPato(lamp, () => themeSet(dark), t(dark ? "darkHi" : "lightHi"), "lamp");
 });
 $$("a, button").forEach(el => el.addEventListener("pointerenter", () => S?.blip(2200, .012, .05)));
 
@@ -518,7 +518,26 @@ function boot() {
     const layer = document.createElement("div"); layer.className = "pato-layer"; document.body.append(layer);
     // el apagador: Pato pone una escalera, sube, lo mueve y baja por una cuerda
     const rig = layer.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg")); rig.setAttribute("class", "pato-rig"); rig.setAttribute("aria-hidden", "true");
-    rig.innerHTML = '<path class="rig-lad"/><path class="rig-rope"/>'; const [rLad, rRope] = rig.children;
+    rig.innerHTML = '<path class="rig-lad"/><path class="rig-rope"/><path class="rig-chute"/>'; const [rLad, rRope, rChute] = rig.children;
+    // la grabadora: Pato brinca y se cuelga de ella, la prende y baja en paracaídas hasta donde le toca estar
+    const chuteD = (x, y, o, sw) => { const k = pato.k, w = 40 * k * o, cx = x + sw, cy = y - 34 * k - 40 * k * o;
+      return `M${cx - w} ${cy}Q${cx} ${cy - 46 * k * o} ${cx + w} ${cy}Q${cx + w * .5} ${cy - 7 * k} ${cx} ${cy}Q${cx - w * .5} ${cy - 7 * k} ${cx - w} ${cy}`
+        + `M${cx - w} ${cy}L${x} ${y}M${cx + w} ${cy}L${x} ${y}M${cx} ${cy}L${x} ${y}`; };
+    const chuteRun = (dt, C, home) => {
+      const r = errand.el.getBoundingClientRect(), k = pato.k; C.t = (C.t || 0) + dt;
+      if (!C.ph) { C.ph = "go"; C.t = 0; errand.say = () => pato.say(errand.msg, 1.2); errand.off = () => rChute.setAttribute("d", ""); }
+      const hx = r.left + r.width / 2, hy = r.bottom + 78 * k, to = ph => { C.ph = ph; C.t = 0; };
+      if (C.ph === "go") { if (!pato.hop && !pato.windup && Math.hypot(hx - pato.pos.x, hy - pato.pos.y) < 6) { errand.hit(); to("hold"); }
+        return { tg: { x: hx, y: hy } }; }
+      if (C.ph === "hold") { if (C.t > .55) { C.from = { ...pato.pos }; S?.whoosh(false); to("fall"); } return { tg: { x: hx, y: hy }, mode: "hang", rail: 1 }; }
+      if (C.ph === "fall") { const D = clamp(Math.hypot(home.x - C.from.x, home.y - C.from.y) / 240, 1.6, 2.8), u = Math.min(1, C.t / D);
+        const ey = 1 - (1 - u) ** 1.6, ex = u * u * (3 - 2 * u), sw = Math.sin(C.t * 3.2) * 18 * k * (1 - u * u), o = Math.min(1, C.t / .35);
+        const x = C.from.x + (home.x - C.from.x) * ex + sw, y = C.from.y + (home.y - C.from.y) * ey;
+        rChute.setAttribute("d", chuteD(x, y - 80 * k, o, -sw * .6)); pato.pos.x = x; pato.pos.y = y;
+        if (u >= 1) { S?.land(); pato.sqv += .3; to("pack"); }
+        return { tg: { x, y }, mode: "hang", rail: 1 }; }
+      const u = Math.min(1, C.t / .35); rChute.setAttribute("d", chuteD(home.x - 10 * k * u, home.y - 80 * k + 60 * k * u, 1 - u, 0)); if (u >= 1) errand.end();
+      return { tg: home, rail: 1 }; };
     const ladD = (x, y0, y1, w) => { let d = `M${x - w} ${y0}V${y1}M${x + w} ${y0}V${y1}`; for (let y = y0 - 16; y > y1 + 6; y -= 18) d += `M${x - w} ${y}H${x + w}`; return d; };
     const lampRun = (dt, L) => {
       const r = errand.el.getBoundingClientRect(), k = pato.k; L.t = (L.t || 0) + dt;
@@ -630,7 +649,8 @@ function boot() {
       if (p < CH.contact - .2) wrote = false;
       if (p >= .75 || errand) { pato.wob = 0; hung = onAcc = false; }
       if (yearDone >= 0 && (p < PA - .12 || p > PB + .1)) { pato.clearProps(); dropBall(); yearDone = -1; }
-      if (errand?.lamp) { const o = lampRun(dt, errand.lamp); tg = o.tg; mode = o.mode || "stand"; rig = o.rail; walk = undefined; vis = 1; }
+      if (errand?.chute) { const o = chuteRun(dt, errand.chute, tg && isFinite(tg.x) ? { x: tg.x, y: tg.y } : { ...pato.pos }); tg = o.tg; mode = o.mode || "stand"; rig = o.rail; walk = undefined; vis = 1; }
+      else if (errand?.lamp) { const o = lampRun(dt, errand.lamp); tg = o.tg; mode = o.mode || "stand"; rig = o.rail; walk = undefined; vis = 1; }
       else if (errand) { const r = errand.el.getBoundingClientRect(), left = r.left > innerWidth / 2; // se para del lado que tenga espacio
         const up = r.top < innerHeight * .25; // arriba (móvil: en el encabezado): se para abajo y la alcanza con el brazo
         tg = up ? { x: r.left + r.width / 2 - 14 * pato.k, y: r.bottom + 62 * pato.k } : { x: left ? r.left - 10 * pato.k : r.right + 10 * pato.k, y: r.bottom - 1 };
