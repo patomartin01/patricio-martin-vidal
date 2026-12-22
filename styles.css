@@ -89,7 +89,7 @@ img, video { display: block; max-width: 100%; }
 .lamp .sw-rock { transform-origin: 20px 12px; transition: transform .3s var(--ease); }
 .lamp .sw-lit { fill: currentColor; fill-opacity: .35; stroke: none; transition: transform .3s var(--ease); }
 .lamp[aria-pressed="true"] .sw-lit { transform: translateX(7px); }
-.in-case .lamp { opacity: 0; pointer-events: none; }
+.in-case .lamp, .in-case .boom { opacity: 0; pointer-events: none; } /* dentro de un proyecto estorban a Cerrar y Abrir sitio */
 @keyframes swpress { 40% { transform: scale(.9); } }
 @media (prefers-reduced-motion: reduce) { .lamp svg, .lamp.pull .sw-rock { animation: none; transition: none; } }
 @media (prefers-reduced-motion: reduce) { .boom[aria-pressed="true"] svg, .boom[aria-pressed="true"] .b-w { animation: none; opacity: 1; } }
