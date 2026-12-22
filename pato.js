@@ -20,7 +20,7 @@ window.Pato = (() => {
       this.pos = { x: -200, y: -200 }; this.vel = { x: 0, y: 0 };
       this.hop = null; this.grounded = true; this.mode = "stand";
       this.sq = 0; this.sqv = 0;                       // squash & stretch (resorte)
-      this.lean = 0;                                    // inclinación con inercia
+      this.lean = 0; this.wob = 0; this.wobDir = 0;                                    // inclinación con inercia
       this.aim = null; this.aimK = 0;                   // a dónde señala (px de ventana) y cuánto
       this.lastAct = -1; this.idleWait = 10;
       this.phase = 0; this.walk = 0; this.facing = 1; this.t = 0;
@@ -253,6 +253,10 @@ window.Pato = (() => {
       if (this.tool === "roller") { sl = 52; el = -12; }
       // en la compu: sentado, las dos manos al teclado
       if (this.tool === "laptop") { sl = 62; el = -48; sr = 30; er = 32; }
+      // tambaleo sobre algo que se mueve: brazos como molino; si se sacude fuerte, se agacha y se agarra
+      const wb = this.wob || 0, grab = wb > .5 && !air && !sit;
+      if (wb > .04 && !air && !sit) { if (grab) { hl = 60; kl = -120; hr = 50; kr = -105; sl = 14; el = -6; sr = -6; er = 6; }
+        else { const s = Math.sin(this.t * 13) * 40 * wb; sl = 100 + s; el = -10; sr = -100 + Math.sin(this.t * 13 + 2) * 40 * wb; er = 10; hl = 14; hr = -16; kl = kr = 0; } }
       if (this.tool === "pan") { sl = 68; el = -24; }
       if (this.fx === "cape") { sl = 92; el = -8; }
       if (this.tool === "pointer") { sl = 118; el = -6; }
@@ -262,9 +266,10 @@ window.Pato = (() => {
       if (this.aimK > .01 && this.aim) { const k = this.k * this.scale, dx = Math.abs(this.aim.x - this.pos.x) / k, dy = (this.aim.y - (this.pos.y - 52 * k)) / k;
         const ang = clamp(Math.atan2(dx, dy) * 180 / Math.PI, 25, 165); sl = lerp(sl, ang, this.aimK); el = lerp(el, 0, this.aimK); }
       const bob = -Math.abs(Math.cos(ph)) * 2.6 * w;
-      const hip = [0, m === "slide" ? -3 : -32 + bob + (sit ? 15 : 0)]; // en la resbaladilla las pompas van sobre la línea
+      const hip = [0, m === "slide" ? -3 : -32 + bob + (sit ? 15 : 0) + (grab ? 16 : 0)]; // en la resbaladilla las pompas van sobre la línea
       const lk = at(hip, hl, 16), lf = at(lk, hl + kl, 16), rk = at(hip, hr, 16), rf = at(rk, hr + kr, 16);
-      const leanAll = this.lean * .5 + a.lean + (sit ? -6 : 0) + (m === "slide" ? -14 : 0);
+      const leanAll = this.lean * .5 + a.lean + (sit ? -6 : 0) + (m === "slide" ? -14 : 0)
+        + (grab ? 32 : wb > .04 && !air && !sit ? (-(this.wobDir || 0) * this.facing * 22 + Math.sin(this.t * 8) * 10) * wb : 0);
       const neck = at(hip, 180 + leanAll, 21 + breathe);
       const sh = at(neck, leanAll, 2.5);
       const le = at(sh, sl, 12), lh = at(le, sl + el, 12), re = at(sh, sr, 12), rh = at(re, sr + er, 12);

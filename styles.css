@@ -43,6 +43,8 @@ img, video { display: block; max-width: 100%; }
   font: 600 15px/1 var(--sans); padding: 8px 12px 9px; border-radius: 14px 14px 14px 3px; background: var(--ink); color: var(--paper); }
 .pato-say.left { transform-origin: 100% 100%; border-radius: 14px 14px 3px 14px; }
 .in-case .pato-layer { opacity: 0; }
+.pato-rig { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.rig-lad { transition: opacity .25s; }
 
 /* barra */
 .top { position: fixed; inset: 0 0 auto; z-index: 50; display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 16px; align-items: start;

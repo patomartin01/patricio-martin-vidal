@@ -183,11 +183,12 @@ const sndSet = on => { if (!on) S?.toggle(false); S?.set(on); if (on) S?.toggle(
   boom.setAttribute("aria-pressed", on); boom.setAttribute("aria-label", t(on ? "soundMute" : "soundAct"));
   boom.classList.remove("press"); void boom.offsetWidth; boom.classList.add("press"); };
 // mandado: Pato brinca hasta el objeto, lo presiona y entonces pasa lo que pediste (si no está a la vista, pasa directo)
-const sendPato = (el, act, msg) => {
+const sendPato = (el, act, msg, lamp) => {
   if (!patoReady()) return act();
-  const end = () => { if (!errand) return; clearTimeout(errand.to); errand = null; patoFree(); };
-  errand = { el, msg, at: 0, to: setTimeout(() => { act(); end(); }, 3500), // por si no llega
-    arrive: () => { if (errand.at) return; errand.at = 1; clearTimeout(errand.to); act(); errand.say(); setTimeout(end, 1300); } };
+  const end = () => { if (!errand) return; clearTimeout(errand.to); errand.off?.(); errand = null; patoFree(); };
+  errand = { el, msg, at: 0, lamp: lamp ? {} : null, end, to: setTimeout(() => { if (!errand.at) act(); end(); }, lamp ? 9000 : 3500), // por si no llega
+    hit: () => { if (errand.at) return; errand.at = 1; act(); errand.say(); },
+    arrive: () => { if (errand.at) return; clearTimeout(errand.to); errand.hit(); setTimeout(end, 1300); } };
 };
 boom.addEventListener("click", () => {
   if (errand) return;
@@ -207,7 +208,7 @@ if (theme.v) { lamp.setAttribute("aria-pressed", true); lamp.setAttribute("aria-
 lamp.addEventListener("click", () => {
   if (errand) return;
   const dark = root.dataset.theme !== "dark";
-  sendPato(lamp, () => themeSet(dark), t(dark ? "darkHi" : "lightHi"));
+  sendPato(lamp, () => themeSet(dark), t(dark ? "darkHi" : "lightHi"), true);
 });
 $$("a, button").forEach(el => el.addEventListener("pointerenter", () => S?.blip(2200, .012, .05)));
 
@@ -515,6 +516,33 @@ function boot() {
   })();
   if (window.Pato) {
     const layer = document.createElement("div"); layer.className = "pato-layer"; document.body.append(layer);
+    // el apagador: Pato pone una escalera, sube, lo mueve y baja por una cuerda
+    const rig = layer.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg")); rig.setAttribute("class", "pato-rig"); rig.setAttribute("aria-hidden", "true");
+    rig.innerHTML = '<path class="rig-lad"/><path class="rig-rope"/>'; const [rLad, rRope] = rig.children;
+    const ladD = (x, y0, y1, w) => { let d = `M${x - w} ${y0}V${y1}M${x + w} ${y0}V${y1}`; for (let y = y0 - 16; y > y1 + 6; y -= 18) d += `M${x - w} ${y}H${x + w}`; return d; };
+    const lampRun = (dt, L) => {
+      const r = errand.el.getBoundingClientRect(), k = pato.k; L.t = (L.t || 0) + dt;
+      if (!L.g) { const y0 = Math.min(Math.max(pato.pos.y, r.bottom + 160 * k), innerHeight - 20);
+        L.g = { x: r.left + r.width / 2 - 18 * k, y0, top: r.top + r.height / 2 + 52 * k, ph: "go" }; L.t = 0;
+        errand.say = () => pato.say(errand.msg, 1.2);
+        errand.off = () => { rLad.setAttribute("d", ""); rRope.setAttribute("d", ""); rLad.style.opacity = ""; }; }
+      const g = L.g, H = g.y0 - g.top, to = ph => { g.ph = ph; L.t = 0; }, hook = r.bottom + 3;
+      const rope = (y, sw = 0) => rRope.setAttribute("d", `M${g.x} ${hook}Q${g.x + sw} ${(hook + y) / 2} ${g.x} ${y}`);
+      if (g.ph === "go") { if (!pato.hop && !pato.windup && Math.hypot(g.x - pato.pos.x, g.y0 - pato.pos.y) < 6) to("lad");
+        return { tg: { x: g.x, y: g.y0 } }; }
+      if (g.ph === "lad") { const u = Math.min(1, L.t / .4); rLad.setAttribute("d", ladD(g.x, g.y0, g.y0 - (H + 30 * k) * (1 - (1 - u) ** 3), 8 * k)); if (u >= 1) to("up");
+        return { tg: { x: g.x, y: g.y0 } }; }
+      if (g.ph === "up") { const u = Math.min(1, L.t / clamp(H / 340, .6, 2)), ph = H * u / 9, st = Math.floor(ph / Math.PI);
+        if (st !== g.st) { g.st = st; S?.step(); } if (u >= 1) { pato.facing = 1; errand.hit(); to("flip"); }
+        return { tg: { x: g.x, y: g.y0 - H * u, phase: ph }, mode: "climb", rail: 1 }; }
+      if (g.ph === "flip") { const u = clamp((L.t - .35) / .3, 0, 1); if (u > 0) rope(hook + (g.y0 - hook) * (1 - (1 - u) ** 2)); if (L.t > .8) { rLad.style.opacity = 0; S?.whoosh(false); to("down"); }
+        return { tg: { x: g.x, y: g.top, phase: H / 9 }, mode: "climb", rail: 1 }; }
+      if (g.ph === "down") { const u = Math.min(1, L.t / clamp(Math.sqrt(H) / 24, .45, 1)); rope(g.y0, Math.sin(L.t * 14) * 4 * (1 - u));
+        if (u >= 1) { S?.land(); to("off"); }
+        return { tg: { x: g.x, y: g.top + H * u * u }, mode: "hang", rail: 1 }; }
+      const u = Math.min(1, L.t / .35); rope(g.y0 - (g.y0 - hook) * u * u); if (u >= 1) errand.end();
+      return { tg: { x: g.x, y: g.y0 } };
+    };
     pato = new Pato(layer, { size: mobile() ? 64 : 84 }); pato.blinker();
     pato.idleWait = 1e9; // sin gestos de aburrimiento: solo actúa cuando hay razón
     pato.pos = { x: parseFloat(getComputedStyle(root).getPropertyValue("--edge")) || 24, y: lineY() };
@@ -534,6 +562,23 @@ function boot() {
       const top0 = rs.length ? rs[0].top : pr.top, first = rs.filter(q => Math.abs(q.top - top0) < 4), lastTop = rs.length ? rs[rs.length - 1].top : top0;
       const endX = first.length && lastTop - top0 > 4 ? Math.max(...first.map(q => q.right)) : pr.left;
       return { x: Math.min(endX, r.right) - fs * .2, y: pr.top - (lastTop - top0) - fs * .7 }; };
+    // parado sobre el acento de la Í: la altura y el centro del acento salen del glifo real, medido en un canvas
+    const acc = {};
+    const accGlyph = (fs, fam) => { const key = fs.toFixed(1); if (acc.k === key) return acc;
+      const W = Math.ceil(fs), Hh = Math.ceil(fs * 1.3), c = document.createElement("canvas"); c.width = W; c.height = Hh; const g = c.getContext("2d", { willReadFrequently: true });
+      g.font = `800 ${fs}px ${fam}`; g.fontStretch = "extra-condensed"; g.fillText("Í", 0, fs * 1.1);
+      const d = g.getImageData(0, 0, W, Hh).data; let top = -1, xs = 0, n = 0;
+      for (let y = 0; y < Hh && (top < 0 || y < top + fs * .03); y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 128) { if (top < 0) top = y; xs += x; n++; }
+      if (top < 0) return null;
+      if (document.fonts.status === "loaded") acc.k = key; // con la fuente de respaldo no se guarda
+      acc.x = xs / n; acc.up = fs * 1.1 - top; return acc; };
+    const onAccent = el => { const i = [...el.querySelectorAll(".ch")].find(q => q.textContent.toLowerCase() === "í");
+      if (!i || gsap.getProperty(i, "yPercent") > 1) return onWord(el);
+      el.append(probe); const pr = probe.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const fs = parseFloat(getComputedStyle(el).fontSize) * (el.offsetWidth ? r.width / el.offsetWidth : 1), a = accGlyph(fs, getComputedStyle(el).fontFamily);
+      if (!a) return onWord(el);
+      return { x: i.getBoundingClientRect().left + a.x, y: pr.top - a.up }; };
+    const hero = $(".hero .giant"); let accPrev = 0;
     let wrote = false, yearDone = -1;
     // 2016 negocios: martillo · 2022 corporativo: se rasca la cabeza con los números · 2023 Hult Prize: marometa
     // 2024 Barcelona: mira alrededor · 2026 Xertica: manos a la cintura, listo · hoy Navana: saluda
@@ -551,9 +596,12 @@ function boot() {
     patoReady = () => stage !== "load" && !root.classList.contains("in-case") && +pato.svg.style.opacity > .5;
     let lastStep = 0, wasHop = false;
     patoTick = (dt, p) => {
-      let tg, vis = 1, walk, mode = "stand";
+      let tg, vis = 1, walk, mode = "stand", rig = 0;
       if (stage === "load") { ldS += (ldV - ldS) * Math.min(1, dt * 6); if (ldV >= 1 && ldS > .97) ldD = Math.min(1, ldD + dt / DROP); const s = slide.set(ldS, ldD); tg = s.tg; mode = s.mode; walk = s.walk ?? 0; if (s.face) pato.facing = s.face; }
-      else if (p < .75) tg = onWord($(".hero .giant > span"));
+      else if (p < .75) { tg = onAccent($(".hero .giant > span"));
+        // si las persianas mueven el acento, Pato se va con él: se tambalea y, si se sacude fuerte, se agacha y se agarra
+        const [ox, vx] = hero.smearAt?.(tg.y) || [0, 0]; tg = { x: tg.x + ox, y: tg.y }; rig = Math.abs(ox) > .5 || pato.wob > .05 ? 1 : 0;
+        const sp = Math.abs(vx) / pato.k; pato.wob = Math.max(pato.wob - dt * .9, clamp(sp / 9, 0, 1)); if (Math.abs(vx) > .3) pato.wobDir = Math.sign(vx); accPrev = ox; }
       else if (p < CH.work + 1.04) { tg = onWord(stName); vis = index.hidden ? 1 : 0; } // brinca al nombre de cada proyecto
       else if (p >= CH.work + 1.04 && p < PB + .1) { const r = railEl.getBoundingClientRect(); // camina sobre la línea del tiempo
         tg = { x: r.left + r.width * (nSteps > 1 ? pathG(p) / (nSteps - 1) : 0), y: r.top }; walk = Math.abs(vel) > .02 ? 1 : 0;
@@ -565,15 +613,17 @@ function boot() {
         if (!wrote && vis > .9) { wrote = true; pato.say(t("write"), 2.4); pato.wave(2); } }
       else { tg = { x: pato.pos.x, y: pato.pos.y }; vis = 0; }
       if (p < CH.contact - .2) wrote = false;
+      if (p >= .75 || errand) pato.wob = 0;
       if (yearDone >= 0 && (p < PA - .12 || p > PB + .1)) { pato.clearProps(); dropBall(); yearDone = -1; }
-      if (errand) { const r = errand.el.getBoundingClientRect(), left = r.left > innerWidth / 2; // se para del lado que tenga espacio
+      if (errand?.lamp) { const o = lampRun(dt, errand.lamp); tg = o.tg; mode = o.mode || "stand"; rig = o.rail; walk = undefined; vis = 1; }
+      else if (errand) { const r = errand.el.getBoundingClientRect(), left = r.left > innerWidth / 2; // se para del lado que tenga espacio
         const up = r.top < innerHeight * .25; // arriba (móvil: en el encabezado): se para abajo y la alcanza con el brazo
         tg = up ? { x: r.left + r.width / 2 - 14 * pato.k, y: r.bottom + 62 * pato.k } : { x: left ? r.left - 10 * pato.k : r.right + 10 * pato.k, y: r.bottom - 1 };
         pato.point(up ? r.left + r.width / 2 : null, r.top + r.height / 2); walk = undefined; mode = "stand"; vis = 1;
         errand.say ||= () => { pato.facing = left ? 1 : -1; pato.say(errand.msg, 1.2); };
         if (!pato.hop && !pato.windup && Math.hypot(tg.x - pato.pos.x, tg.y - pato.pos.y) < 6) errand.arrive(); }
       // escondido se mueve sin saltar; a la vista, brinca con su física
-      pato.update(dt, { ...tg, walk, rail: stage === "load" || vis < .3 || (p > CH.work + 1.04 && p < PB + .1) }, mode);
+      pato.update(dt, { ...tg, walk, rail: rig || stage === "load" || vis < .3 || (p > CH.work + 1.04 && p < PB + .1) }, mode);
       // sonidos de Pato: un paso por zancada, un golpe al caer y la fogata mientras está sentado junto al fuego
       const stp = Math.floor(pato.phase / Math.PI); if (stp !== lastStep && pato.walk > .35 && !pato.hop) S?.step(); lastStep = stp;
       if (wasHop && !pato.hop) S?.land(); wasHop = !!pato.hop; S?.crackle(pato.fx === "fire");
@@ -608,19 +658,21 @@ function boot() {
 (() => {
   const h1 = document.querySelector(".hero .giant");
   if (!h1 || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
-  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="smear" x="-8%" y="0" width="116%" height="100%" color-interpolation-filters="sRGB"><feImage id="smear-map" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
+  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="smear" x="-8%" y="-30%" width="116%" height="160%" color-interpolation-filters="sRGB"><feImage id="smear-map" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
   const fe = document.getElementById("smear-map"), dm = fe.nextElementSibling;
-  const N = 9, H = 180, c = document.createElement("canvas"); c.width = 1; c.height = H; // una columna: cada renglón es una franja, sin bordes borrosos
+  const N = 14, H = 182, c = document.createElement("canvas"); c.width = 1; c.height = H; // una columna: cada renglón es una franja, sin bordes borrosos
   const g = c.getContext("2d"), pos = new Float32Array(N), vel = new Float32Array(N), MAX = .06; // corrimiento máximo: 6% del ancho
   let last = null, run = false;
   addEventListener("pointermove", e => {
-    const r = h1.getBoundingClientRect(), v = (e.clientY - r.top) / r.height;
+    const r = h1.getBoundingClientRect(), v = (e.clientY - r.top) / r.height, vr = (v + .3) / 1.6; // vr: altura dentro de la región del filtro
     if (e.clientX < r.left || e.clientX > r.right || v < -.1 || v > 1.1) { last = null; return; }
     if (last) { const dx = (e.clientX - last) / r.width;
-      for (let k = 0; k < N; k++) { const f = Math.max(0, 1 - Math.abs((k + .5) / N - v) * 2.4); vel[k] += dx * 2.2 * f * f; } }
+      for (let k = 0; k < N; k++) { const f = Math.max(0, 1 - Math.abs((k + .5) / N - vr) * 3.84); vel[k] += dx * 2.2 * f * f; } }
     last = e.clientX;
     if (!run) { run = true; h1.style.filter = "url(#smear)"; requestAnimationFrame(tick); }
   });
+  // el filtro toma el pixel de x + escala·(mapa − .5): el contenido se ve corrido −pos·ancho
+  h1.smearAt = y => { if (!run) return [0, 0]; const r = h1.getBoundingClientRect(), k = Math.min(N - 1, Math.max(0, ((y - r.top + .3 * r.height) / (1.6 * r.height) * N) | 0)); return [-pos[k] * r.width, -vel[k] * r.width]; };
   function tick() {
     let e = 0;
     for (let k = 0; k < N; k++) { vel[k] += -pos[k] * .09; vel[k] *= .8; pos[k] = Math.max(-MAX, Math.min(MAX, pos[k] + vel[k])); e += Math.abs(pos[k]) + Math.abs(vel[k]); }
