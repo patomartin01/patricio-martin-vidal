@@ -109,12 +109,12 @@ window.PROJECTS = [
     built: "A console that crosses each account’s GCP consumption with its commits and contracts, with progress, risk lights and AI-drafted proposals. Company sign-in only.",
     role: "I designed and built it for Xertica’s sales team.",
     stack: "React · Vite · Express on Cloud Run · Firestore · Google Sheets · Gemini",
-    result: "Validated against the master sheet: 3,488 rows, zero mismatched cells (Dec 2026).",
+    result: "More business: the sales team understands how each client consumes and decides where to grow, strategically.",
     url: "",
     es: { role: "La diseñé y la construí para el equipo comercial de Xertica.", line: "Consumo de nube contra contratos, para el equipo comercial",
       problem: "Los contratos y el consumo de nube de cada cliente vivían en hojas de cálculo.",
       built: "Una consola que cruza el consumo de GCP de cada cuenta con sus commits y contratos, con avance, semáforos de riesgo y propuestas armadas con IA. Solo se entra con cuenta de la empresa.",
-      result: "Validada contra la hoja maestra: 3,488 filas sin una sola celda distinta (dic 2026)." }
+      result: "Más negocio: el equipo comercial entiende cómo consume cada cliente y decide con estrategia dónde crecer." }
   }
   ,{
     id: "apeto",
