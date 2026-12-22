@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patricio Martín Vidal · Construyo con IA</title>
+<meta name="description" content="Patricio Martín Vidal construye herramientas y agentes de IA que le quitan trabajo manual a los equipos. Ciudad de México.">
+<meta name="theme-color" content="#e7e6e2">
+<script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<a class="skip" href="#work" data-t="skip">Saltar al trabajo</a>
+<div class="loader" aria-hidden="true"><svg class="ld-slide"><defs><clipPath id="ld-clip"><rect x="0" y="0" width="0" height="0"/></clipPath></defs><path class="ld-ladder" clip-path="url(#ld-clip)"/><path class="ld-chute"/></svg><span class="ld-n">0</span></div>
+
+<header class="top">
+  <a class="name" href="#top">Patricio Martín Vidal</a>
+  <p class="role" data-t="role">IA aplicada a la operación</p>
+  <p class="where"><span data-t="cityFull">CDMX. Mexicano y español</span></p>
+  <nav class="nav" aria-label="Principal">
+    <a href="#work" data-t="navWork">Proyectos</a>
+    <a href="#path" data-t="navPath">Camino</a>
+    <button type="button" id="contact-btn" aria-expanded="false" aria-controls="contact" data-t="navContact">Contacto</button>
+    <span class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </span>
+  </nav>
+</header>
+
+<div id="contact" class="contact" role="dialog" aria-label="Contacto" hidden>
+  <button type="button" class="copy" data-copy="pmartin.v2001@gmail.com">pmartin.v2001@gmail.com <span class="copy-state" data-t="copy">Copiar</span></button>
+  <a href="https://www.linkedin.com/in/patricio-mart%C3%ADn-vidal" target="_blank" rel="noopener">LinkedIn</a>
+  <span data-t="city">Ciudad de México</span>
+</div>
+
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="track" aria-hidden="true"></div>
+
+<main id="top" class="beats">
+  <section class="beat hero">
+    <p class="kicker" data-t="kicker"></p>
+    <p class="hint" data-t="hint">Avanza</p>
+    <h1 class="giant fit"><span>Patricio Martín</span></h1>
+  </section>
+
+  <!-- trabajo: el espacio 3D (pantallas flotando) o el índice. La etiqueta sigue al cursor. -->
+  <section class="beat work" id="work" aria-labelledby="work-title">
+    <div class="work-head">
+      <h2 id="work-title" class="giant-s"><span data-t="workTitle">Lo que construyo</span> <sup id="work-n">09</sup></h2>
+      <p class="work-hint" data-t="workHint"></p>
+    </div>
+    <div class="stop" aria-hidden="true">
+      <p class="st-n"></p>
+      <p class="st-name giant-s"></p>
+      <p class="st-kind"></p>
+    </div>
+  </section>
+
+  <section class="beat path" id="path" aria-labelledby="path-title">
+    <h2 id="path-title" class="giant-s"><span data-t="pathTitle">Camino</span> <sup id="path-n"></sup></h2>
+    <div class="rail" id="rail"></div>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+
+  <section class="beat contact-beat">
+    <p class="giant fit talk"><span data-t="talk">Platiquemos</span></p>
+    <a class="mail" href="mailto:pmartin.v2001@gmail.com">pmartin.v2001@gmail.com</a>
+    <p class="links"><a href="https://www.linkedin.com/in/patricio-mart%C3%ADn-vidal" target="_blank" rel="noopener">LinkedIn</a><span data-t="city">Ciudad de México</span></p>
+  </section>
+</main>
+
+<!-- cambio de vista: espacio o índice -->
+<div class="views" role="group" aria-label="Vista del trabajo">
+  <button type="button" data-view="space" aria-pressed="true" data-t="viewSpace">Espacio</button>
+  <button type="button" data-view="index" aria-pressed="false" data-t="viewIndex">Índice</button>
+</div>
+
+<div class="index" id="index" data-lenis-prevent hidden>
+  <ol class="rows" id="rows"></ol>
+  <div class="peek" aria-hidden="true"><img alt=""><video muted loop playsinline></video></div>
+</div>
+
+<div class="label" aria-hidden="true"><span class="l-n"></span><span class="l-name"></span><span class="l-kind"></span></div>
+<div class="cursor" aria-hidden="true"><span data-t="view">Abrir</span></div>
+
+<!-- el caso se cuenta dentro del mismo mundo: la pantalla del proyecto queda detrás y la historia corre encima -->
+<button type="button" class="boom" id="snd" aria-pressed="false" aria-label="Activar sonido">
+  <svg viewBox="0 0 64 48" aria-hidden="true">
+    <path class="b-body" d="M18 14V9a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v5M6 16h52a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V18a2 2 0 0 1 2-2z"/>
+    <circle cx="18" cy="29" r="7"/><circle cx="18" cy="29" r="2"/><circle cx="46" cy="29" r="7"/><circle cx="46" cy="29" r="2"/><path d="M28 22h8M28 26h8"/>
+    <path class="b-w b-w1" d="M62 22q4 7 0 14"/><path class="b-w b-w2" d="M2 22q-4 7 0 14"/>
+  </svg>
+</button>
+<button type="button" class="lamp" id="lamp" aria-pressed="false" aria-label="Apagar la luz">
+  <svg viewBox="0 0 24 64" aria-hidden="true">
+    <path class="l-cord" d="M12 0V30"/>
+    <circle class="l-bulb" cx="12" cy="40" r="8"/><path d="M9 48v5h6v-5M9 50.5h6"/>
+    <path class="l-ray" d="M0 40h2M22 40h2M3 31l1.5 1.5M21 31l-1.5 1.5M3 49l1.5-1.5M21 49l-1.5-1.5"/>
+  </svg>
+</button>
+<div class="case" id="case" role="dialog" aria-modal="true" aria-labelledby="case-name" hidden>
+  <div class="case-bar">
+    <span class="case-n" id="case-n"></span>
+    <nav class="case-parts" id="case-parts" aria-label="Partes del proyecto" hidden></nav>
+    <button type="button" class="pill light case-close" data-t="close">Cerrar</button>
+  </div>
+  <div class="case-scroll" id="case-scroll" data-lenis-prevent>
+    <div class="case-in">
+      <header class="case-hero">
+        <p class="case-kind" id="case-kind"></p>
+        <h2 id="case-name" class="giant fit-case"><span></span></h2>
+        <p class="case-line" id="case-line"></p>
+      </header>
+      <div class="case-body" id="case-body"></div>
+      <footer class="case-end">
+        <a class="pill light case-link" target="_blank" rel="noopener" data-t="openSite">Abrir sitio</a>
+        <button type="button" class="case-next" id="case-next"><span class="eyebrow" data-t="next">Siguiente</span><span class="giant-s" id="case-next-name"></span></button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="projects.js" defer></script>
+<script src="sound.js" defer></script>
+<script src="pato.js" defer></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

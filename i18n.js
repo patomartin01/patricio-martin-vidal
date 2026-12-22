@@ -1,0 +1,65 @@
+// Textos en español (default) e inglés. Solo hechos del CV, de archivos o que Pato dijo.
+window.I18N = {
+  es: {
+    title: "Patricio Martín Vidal · Construyo con IA",
+    desc: "Patricio Martín Vidal construye herramientas y agentes de IA que le quitan trabajo manual a los equipos. Ciudad de México.",
+    skip: "Saltar al trabajo",
+    navWork: "Proyectos", navPath: "Camino", navContact: "Contacto",
+    soundOn: "Sonido sí", soundOff: "Sonido no", soundAct: "Activar sonido", soundMute: "Silenciar", soundHi: "Con sonido.", soundBye: "Silencio.", lightOff: "Apagar la luz", lightOn: "Prender la luz", darkHi: "A oscuras.", lightHi: "Luz.",
+    copy: "Copiar", copied: "Copiado", city: "Ciudad de México", cityFull: "CDMX. Mexicano y español",
+    role: "IA aplicada a la operación",
+    kicker: "Construyo herramientas y agentes de IA que le quitan trabajo manual a los equipos.",
+    hint: "Avanza",
+    workTitle: "Lo que construyo", workHint: "Desliza para avanzar, clic para abrir",
+    viewSpace: "Espacio", viewIndex: "Índice",
+    pathTitle: "Camino",
+    path: [
+      ["2016", "Mis primeros negocios", "Fundé y operé dos dark kitchens de entrega a domicilio: Quecarnes Martizano y Bajo Cero Heladería. Llegamos a $85,000 de venta mensual combinada y vendí la cartera de Quecarnes."],
+      ["2022", "MANE y L’Oréal", "Compras LATAM en MANE. Luego finanzas operativas en L’Oréal: cierres de mes de las plantas de LATAM y reportes en Power BI para la dirección."],
+      ["2023", "Sumum", "Cofundé un SaaS de educación financiera para bancos y fintechs. Ganamos el Hult Prize México y competimos en Mumbai entre las 360 mejores de más de 10,000 startups."],
+      ["2024", "Barcelona", "Máster en Venture Capital y Private Equity en la UIC. Analista en June Ventures, estructurando un fondo regulado."],
+      ["2026", "Xertica", "Construyo agentes y herramientas de IA para el equipo comercial, doy demos y capacito al equipo en usarlas."],
+      ["Hoy", "Navana", "Cabañas en la naturaleza. Lo opero con herramientas que construí yo."]
+    ],
+    navanaText: "Me encanta la naturaleza y las conexiones reales. Por eso construyo Navana: cabañas en la naturaleza.",
+    navanaNote: "Cabaña en 3D por Cakao Studio",
+    navana3d: "Recorrer la cabaña",
+    navanaSee: "Lo que construí para Navana",
+    talk: "Platiquemos",
+    caseProblem: "El problema", caseWhy: "Por qué", caseBuilt: "Lo que construí", caseRole: "Mi rol", caseStack: "Con qué", caseResult: "Resultado", casePart: "Herramienta", of: "de", tbd: "Por confirmar",
+    openSite: "Abrir sitio", close: "Cerrar", next: "Siguiente", view: "Abrir",
+    hi: "Hola, soy Pato.", write: "Escríbeme.",
+    pokes: ["¡Ey!", "Cosquillas.", "Por aquí.", "Sigo construyendo.", "Ya casi llegamos."]
+  },
+  en: {
+    title: "Patricio Martín Vidal · I build with AI",
+    desc: "Patricio Martín Vidal builds AI tools and agents that take manual work off teams. Mexico City.",
+    skip: "Skip to work",
+    navWork: "Projects", navPath: "Path", navContact: "Contact",
+    soundOn: "Sound on", soundOff: "Sound off", soundAct: "Turn sound on", soundMute: "Mute", soundHi: "Sound on.", soundBye: "Quiet.", lightOff: "Turn the light off", lightOn: "Turn the light on", darkHi: "Lights out.", lightHi: "Light.",
+    copy: "Copy", copied: "Copied", city: "Mexico City", cityFull: "Mexico City. Mexican and Spanish",
+    role: "AI applied to operations",
+    kicker: "I build AI tools and agents that take manual work off teams.",
+    hint: "Scroll",
+    workTitle: "What I build", workHint: "Scroll to move, click to open",
+    viewSpace: "Space", viewIndex: "Index",
+    pathTitle: "Path",
+    path: [
+      ["2016", "My first businesses", "I founded and ran two delivery dark kitchens: Quecarnes Martizano and Bajo Cero Heladería. We reached MXN 85,000 in combined monthly sales, and I sold Quecarnes’ client book."],
+      ["2022", "MANE and L’Oréal", "LATAM procurement at MANE. Then operational finance at L’Oréal: month-end closes for the LATAM plants and Power BI reports for leadership."],
+      ["2023", "Sumum", "I co-founded a financial-education SaaS for banks and fintechs. We won Hult Prize Mexico and competed in Mumbai among the top 360 of 10,000+ startups."],
+      ["2024", "Barcelona", "Master’s in Venture Capital and Private Equity at UIC. Analyst at June Ventures, structuring a regulated fund."],
+      ["2026", "Xertica", "I build AI agents and tools for the sales team, run demos and train the team to use them."],
+      ["Now", "Navana", "Cabins in nature. I run it with tools I built myself."]
+    ],
+    navanaText: "I love nature and real connections. That’s why I’m building Navana: cabins in nature.",
+    navanaNote: "3D cabin by Cakao Studio",
+    navana3d: "Walk through the cabin",
+    navanaSee: "What I built for Navana",
+    talk: "Let’s talk",
+    caseProblem: "The problem", caseWhy: "Why", caseBuilt: "What I built", caseRole: "My role", caseStack: "Built with", caseResult: "Result", casePart: "Tool", of: "of", tbd: "To be confirmed",
+    openSite: "Open live site", close: "Close", next: "Next", view: "Open",
+    hi: "Hi, I’m Pato.", write: "Write me.",
+    pokes: ["Hey!", "That tickles.", "This way.", "Still building.", "Almost there."]
+  }
+};
