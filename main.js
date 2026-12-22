@@ -46,6 +46,7 @@ const applyLang = () => {
   $("#snd").setAttribute("aria-label", t(S?.on ? "soundMute" : "soundAct"));
   $("#lamp").setAttribute("aria-label", t(root.dataset.theme === "dark" ? "lightOn" : "lightOff"));
   $(".where .tip").dataset.tip = t("citizen");
+  $("#about").innerHTML = (t("about") || []).map(([h, l]) => `<div><h3>${h}</h3><ul>${l.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
   buildSteps(); buildRows(); fitAll();
   if (cur >= 0) fillCase(cur);
 };

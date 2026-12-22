@@ -25,6 +25,12 @@ window.I18N = {
     navanaNote: "Cabaña en 3D por Cakao Studio",
     navana3d: "Recorrer la cabaña",
     navanaSee: "Lo que construí para Navana",
+    about: [
+      ["Formación", ["Máster en Venture Capital y Private Equity, UIC Barcelona (2024–2025)", "Licenciatura en Administración y Dirección de Empresas, Universidad Panamericana (2020–2024)", "Doing Business in Mexico, IPADE (2024)", "Leading and Managing Organizations, Northwestern (2022)"]],
+      ["Idiomas", ["Español nativo", "Inglés avanzado (IB.6)", "Francés intermedio (DELF B1)"]],
+      ["Certificaciones", ["Google Cloud Sales Credential", "Gemini for Workspace Sales", "Gen AI Leader Path (Google)", "Microsoft Excel Expert"]],
+      ["Fuera del trabajo", ["Organicé la construcción de 3 casas con Construyendo.", "Voluntario recurrente en CONFE, con jóvenes con síndrome de Down."]]
+    ],
     talk: "Platiquemos",
     caseProblem: "El problema", caseWhy: "Por qué", caseBuilt: "Lo que construí", caseRole: "Mi rol", caseStack: "Con qué", caseResult: "Resultado", casePart: "Herramienta", of: "de", tbd: "Por confirmar",
     openSite: "Abrir sitio", close: "Cerrar", next: "Siguiente", view: "Abrir",
@@ -56,6 +62,12 @@ window.I18N = {
     navanaNote: "3D cabin by Cakao Studio",
     navana3d: "Walk through the cabin",
     navanaSee: "What I built for Navana",
+    about: [
+      ["Education", ["Master’s in Venture Capital and Private Equity, UIC Barcelona (2024–2025)", "Bachelor’s in Business Administration and Management, Universidad Panamericana (2020–2024)", "Doing Business in Mexico, IPADE (2024)", "Leading and Managing Organizations, Northwestern (2022)"]],
+      ["Languages", ["Spanish, native", "English, full professional (IB.6)", "French, intermediate (DELF B1)"]],
+      ["Certifications", ["Google Cloud Sales Credential", "Gemini for Workspace Sales", "Gen AI Leader Path (Google)", "Microsoft Excel Expert"]],
+      ["Outside work", ["Organized the building of 3 houses with Construyendo.", "Regular volunteer at CONFE, with young people with Down syndrome."]]
+    ],
     talk: "Let’s talk",
     caseProblem: "The problem", caseWhy: "Why", caseBuilt: "What I built", caseRole: "My role", caseStack: "Built with", caseResult: "Result", casePart: "Tool", of: "of", tbd: "To be confirmed",
     openSite: "Open live site", close: "Close", next: "Next", view: "Open",
