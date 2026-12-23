@@ -27,7 +27,7 @@ window.Pato = (() => {
       this.lastAct = -1; this.idleWait = 10;
       this.phase = 0; this.walk = 0; this.facing = 1; this.t = 0;
       this.look = { x: 0, y: 0 }; this.blink = 1;
-      this.act = { sl: 0, el: 0, sr: 0, er: 0, head: 0, kr: 0, hr: 0, lean: 0, eyeX: 0, y: 0, spin: 0, pf: 0, b: 0, cape: 0, scr: 0, z: 0, q: 0, sp: 0 }; this.angry = 0; // capas de actuación
+      this.act = { sl: 0, el: 0, sr: 0, er: 0, head: 0, kr: 0, hr: 0, lean: 0, eyeX: 0, y: 0, spin: 0, pf: 0, b: 0, cape: 0, scr: 0, z: 0, q: 0, sp: 0, ph: 0, ry: 0, fl: 0 }; this.angry = 0; this.cond = 0; // capas de actuación
       this.busy = false; this.idleFor = 0; this.visible = false;
 
       const svg = document.createElementNS(NS, "svg");
@@ -179,16 +179,29 @@ window.Pato = (() => {
       return this.play(tl);
     }
     // 2026, Xertica: aparece una pantalla con play y la señala con un puntero
-    demo() {
-      this.cur?.kill(); const a = this.act, tl = gsap.timeline(); this.fx = "screen"; this.tool = "pointer"; a.scr = 0;
-      tl.to(a, { scr: 1, duration: .5, ease: "back.out(1.8)" });
-      for (let i = 0; i < 3; i++) tl.to(a, { el: -14, duration: .14, ease: "power2.out" }).to(a, { el: 0, duration: .16, ease: "power2.in" });
+    // 2026, el que orquesta: con la batuta en un movimiento continuo (como director) marca 5 tiempos; en cada uno el robotcito
+    // naranja pone una pieza de la nave. Al final, ¡ta-da!, enciende motores y la nave despega
+    demo(onBeat, onLaunch) {
+      this.cur?.kill(); const a = this.act, tl = gsap.timeline(), B = .62; this.fx = "build"; this.tool = "pointer"; this.cond = 0;
+      Object.assign(a, { b: 0, q: 0, sp: 0, ph: .5, ry: 0, fl: 0 });
+      const hop = (v, d) => { a.sp = v; gsap.to(a, { sp: 0, duration: d, ease: "power2.out" }); };
+      tl.to(a, { b: 1, duration: .45, ease: "back.out(2)" }).to(this, { cond: 1, duration: .45, ease: "power2.out" }, "<.1").addLabel("go")
+        .to(a, { ph: 5, duration: 4.5 * B, ease: "none" }, "go");
+      for (let i = 1; i <= 5; i++) { const at = `go+=${((i - .5) * B).toFixed(2)}`;
+        tl.add(() => { onBeat?.(i); hop(1, .35); this.sqv += .03; }, at).to(a, { q: i / 5, duration: .25, ease: "back.out(2.4)" }, at); }
+      tl.to(this, { cond: 0, duration: .35, ease: "power2.out" }, "+=.1")
+        .to(a, { sl: 144, el: -22, sr: -144, er: 22, head: 6, duration: .35, ease: "back.out(2)" }, "<").add(() => hop(2.2, .6), "<")
+        .to(a, { fl: 1, duration: .3 }, "+=.25").to(a, { ry: -1.5, duration: .05, repeat: 7, yoyo: true }, "<")
+        .add(() => onLaunch?.()).to(a, { ry: -900, duration: 1.6, ease: "power2.in" }).to(a, { head: -10, duration: .5 }, "<")
+        .add(() => hop(1.6, .5), "<.3")
+        .to(a, { sl: 0, el: 0, sr: 0, er: 0, head: 0, duration: .6, ease: "elastic.out(1, .6)" }, "-=.4").set(this, { tool: null }).set(a, { fl: 0 });
       return this.play(tl);
     }
     // hoy, Navana: se sienta junto a una fogata
     campfire() {
-      this.cur?.kill(); const a = this.act, tl = gsap.timeline(); this.fx = "fire"; this.sitting = true;
-      tl.to(a, { sr: 30, er: -40, sl: 50, el: -50, duration: .6, ease: "power2.out" }).to(a, { head: 6, duration: .4 });
+      this.cur?.kill(); const a = this.act, tl = gsap.timeline(); this.fx = "fire"; this.sitting = true; this.facing = -1; // de espaldas a la orilla de la pantalla: fogata y cabaña quedan a la vista
+      a.b = 0; tl.to(a, { b: 1, duration: .9, ease: "power2.out" }) // detrás, la silueta de una cabaña Navana
+        .to(a, { sl: 22, el: -22, sr: 84, er: 78, duration: .6, ease: "power2.out" }, "<") // las dos manos hacia el fuego.to(a, { head: 6, duration: .4 });
       return this.play(tl);
     }
     // quieto mucho rato: mira alrededor o se estira, nunca lo mismo dos veces seguidas
@@ -284,6 +297,10 @@ window.Pato = (() => {
       const wb = this.mode === "hang" ? 0 : this.wob || 0, grab = false;
       if (wb > .04 && !air && !sit) { if (grab) { hl = 60; kl = -120; hr = 50; kr = -105; sl = 14; el = -6; sr = -6; er = 6; }
         else { const s = Math.sin(this.t * 13) * 40 * wb; sl = 100 + s; el = -10; sr = -100 + Math.sin(this.t * 13 + 2) * 40 * wb; er = 10; hl = 14; hr = -16; kl = kr = 0; } }
+      let condLean = 0;
+      if (this.cond > .01 && !air) { const ph = this.act.ph, u = ph - Math.floor(ph), bt = Math.floor(ph) % 4, h = (1 - Math.cos(u * 2 * Math.PI)) / 2;
+        const lat = [0, -1, 1, .5][bt] * Math.sin(u * Math.PI), c = this.cond;
+        sl = lerp(sl, 62 + 82 * h + 16 * lat, c); el = lerp(el, -28 + 34 * h, c); sr = lerp(sr, -58 - 64 * h + 10 * lat, c); er = lerp(er, 30 - 22 * h, c); condLean = c * (5 - 7 * h); }
       if (this.tool === "pan") { sl = 68; el = -24; }
       if (this.fx === "cape") { sl = 92; el = -8; }
       if (this.tool === "pointer") { sl = 118; el = -6; }
@@ -296,7 +313,7 @@ window.Pato = (() => {
       const hip = [0, m === "slide" ? -3 : -32 + bob + (sit ? 15 : 0) + (grab ? 16 : 0)]; // en la resbaladilla las pompas van sobre la línea
       const lk = at(hip, hl, 16), lf = at(lk, hl + kl, 16), rk = at(hip, hr, 16), rf = at(rk, hr + kr, 16);
       const leanAll = this.lean * .5 + a.lean + (sit ? -6 : 0) + (m === "slide" ? -14 : 0)
-        + (grab ? 32 : wb > .04 && !air && !sit ? (-(this.wobDir || 0) * this.facing * 22 + Math.sin(this.t * 8) * 10) * wb : 0);
+        + condLean + (grab ? 32 : wb > .04 && !air && !sit ? (-(this.wobDir || 0) * this.facing * 22 + Math.sin(this.t * 8) * 10) * wb : 0);
       const neck = at(hip, 180 + leanAll, 21 + breathe);
       const sh = at(neck, leanAll, 2.5);
       const le = at(sh, sl, 12), lh = at(le, sl + el, 12), re = at(sh, sr, 12), rh = at(re, sr + er, 12); this._rh = rh;
@@ -361,7 +378,27 @@ window.Pato = (() => {
       if (this.fx === "bars") return [[16, 10], [23, 17], [30, 26]].map(([x, h]) => `M ${x} 0 v ${f(-h * a.b)} h 5 v ${f(h * a.b)}`).join(" ");
       if (this.fx === "screen") { const s = a.scr, cx = 34, cy = -62, w = 26 * s, h = 17 * s;
         return s < .05 ? "" : `M ${f(cx - w / 2)} ${f(cy - h / 2)} h ${f(w)} v ${f(h)} h ${f(-w)} Z M ${f(cx - 3 * s)} ${f(cy - 4 * s)} l ${f(7 * s)} ${f(4 * s)} l ${f(-7 * s)} ${f(4 * s)} Z M ${cx} ${f(cy + h / 2)} v ${f(6 * s)}`; }
-      if (this.fx === "fire") return "M 14 -1 L 32 -5 M 14 -5 L 32 -1";
+      if (this.fx === "fire") { const b = a.b, g = Math.min(1, b * 1.1), c = (x, y) => `${f(100 + (x - 100) * g)} ${f(y * b)}`, L = (x1, y1, x2, y2) => ` M ${c(x1, y1)} L ${c(x2, y2)}`;
+        // cabaña Navana detrás de la fogata (Pato voltea hacia ella): techo plano largo con vigas, terraza, dos módulos con duela en las orillas y el paso abierto al centro
+        let cab = "";
+        if (b > .02) { cab = L(52, -44, 148, -44) + L(54, -41, 146, -41) + L(52, -44, 54, -41) + L(148, -44, 146, -41) + L(54, 0, 146, 0) + L(56, -3, 144, -3);
+          for (let x = 60; x <= 140; x += 13) cab += L(x, -41, x, -38); // vigas
+          cab += L(60, -3, 60, -41) + L(88, -3, 88, -41) + L(106, -3, 106, -41) + L(140, -3, 140, -41); // muros y postes
+          for (const x of [64, 68, 72, 128, 132, 136]) cab += L(x, -37, x, -6); // duela en las orillas
+          cab += ` M ${c(93, -3)} L ${c(93, -30)} L ${c(101, -30)} L ${c(101, -3)}`; } // la puerta del fondo, en el paso abierto
+        // tronco donde se sienta y la fogata enfrente, sin meter los pies
+        return "M 24 -1 L 42 -5 M 24 -5 L 42 -1 M -6 0 L -6 -15 L 6 -15 L 6 0 M -6 -12 L 6 -12" + cab; }
+      if (this.fx === "build") { const s = i => clamp(a.q * 5 - i, 0, 1), y = -a.sp * 3, r = a.ry, p = [], R = (x, yy) => `${f(x)} ${f(yy + r)}`;
+        // la nave: patas, cuerpo, punta, ventana y aletas; sube con a.ry y echa flama con a.fl
+        if (s(0)) p.push(`M ${R(40, 0)} L ${R(42 + s(0), -7 * s(0))} M ${R(54, 0)} L ${R(52 - s(0), -7 * s(0))}`);
+        if (s(1)) p.push(`M ${R(42, -7)} L ${R(52, -7)} L ${R(52, -7 - 22 * s(1))} L ${R(42, -7 - 22 * s(1))} Z`);
+        if (s(2)) p.push(`M ${R(42, -29)} L ${R(47, -29 - 9 * s(2))} L ${R(52, -29)}`);
+        if (s(3)) { const w = 2.2 * s(3); p.push(`M ${R(47 - w, -20)} Q ${R(47 - w, -20 - w)} ${R(47, -20 - w)} Q ${R(47 + w, -20 - w)} ${R(47 + w, -20)} Q ${R(47 + w, -20 + w)} ${R(47, -20 + w)} Q ${R(47 - w, -20 + w)} ${R(47 - w, -20)}`); }
+        if (s(4)) p.push(`M ${R(42, -11)} L ${R(42 - 3 * s(4), -6)} M ${R(52, -11)} L ${R(52 + 3 * s(4), -6)}`);
+        if (a.fl > .02) { const fl = (8 + Math.sin(this.t * 40) * 2) * a.fl; p.push(`M ${R(44, -7)} L ${R(47, -7 + fl)} L ${R(50, -7)} M ${R(45.5, -7)} L ${R(47, -7 + fl * .55)} L ${R(48.5, -7)}`); }
+        // brazo del robot: a cada tiempo le da a la nave
+        if (a.b > .5) { const sw = Math.min(1, a.sp); p.push(`M 31 ${f(-11 + y)} L ${f(36 + 2 * sw)} ${f(-16 + y + 8 * sw)} M 23 ${f(-11 + y)} L 20 ${f(-7 + y)}`); }
+        return p.join(" "); }
       if (this.fx === "one" && a.sp > .05) { const [x, y] = this.oneTop(), s = a.sp * 4; // chispas donde pega el cincel
         return [-60, -20, 20].map(d => { const p = at([x, y - 1], 180 + d, 2), q = at([x, y - 1], 180 + d, 2 + s); return `M ${f(p[0])} ${f(p[1])} L ${f(q[0])} ${f(q[1])}`; }).join(" "); }
       return "";
@@ -371,11 +408,15 @@ window.Pato = (() => {
       return ONE.map(([x, y], i) => { const [sx, sy] = SQ[i]; return [27 + (x + (sx - x) * q - 27) * b, (y + (sy - y) * q) * b]; }); }
     oneTop() { const p = this.onePts(); return [(p[1][0] + p[2][0]) / 2 - 2, Math.min(p[1][1], p[2][1])]; }
     propPath(h) {
+      if (this.fx === "build") { const b = this.act.b, y = -this.act.sp * 3, cx = 27, hw = 4 * b; if (b < .05) return "";
+        // robotcito: cuerpo, cabeza con antena y piernitas; brinca a cada compás
+        return `M ${f(cx - hw)} ${f(-4 * b + y)} h ${f(hw * 2)} v ${f(-9 * b)} h ${f(-hw * 2)} Z M ${f(cx - 3 * b)} ${f(-14 * b + y)} h ${f(6 * b)} v ${f(-5 * b)} h ${f(-6 * b)} Z`
+          + ` M ${f(cx - 2 * b)} ${f(-4 * b + y)} V 0 M ${f(cx + 2 * b)} ${f(-4 * b + y)} V 0 M ${cx} ${f(-19 * b + y)} v ${f(-3 * b)}`; }
       if (this.fx === "one") return "M " + this.onePts().map(([x, y]) => `${f(x)} ${f(y)}`).join(" L ") + " Z";
       if (this.fx === "cape") { const s = this.act.cape * 8, [x, y] = h;
         return `M ${f(x)} ${f(y)} L ${f(x + 22)} ${f(y - 1)} Q ${f(x + 25 + s)} ${f(y + 12)} ${f(x + 20 + s * 1.6)} ${f(y + 25)} L ${f(x + 3 + s * .6)} ${f(y + 23)} Q ${f(x - 2)} ${f(y + 11)} ${f(x)} ${f(y)} Z`; }
       if (this.fx === "fire") { const fl = Math.sin(this.t * 13) * 1.6 + Math.sin(this.t * 7.3) * 1.2;
-        return `M 17 -4 Q 16 -11 ${f(22 + fl * .4)} ${f(-18 - fl)} Q 25 -12 ${f(23.5 + fl * .3)} -9 Q 27 -9 27 -4 Z`; }
+        return `M 27 -4 Q 26 -11 ${f(32 + fl * .4)} ${f(-18 - fl)} Q 35 -12 ${f(33.5 + fl * .3)} -9 Q 37 -9 37 -4 Z`; }
       return "";
     }
     blinker() {

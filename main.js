@@ -610,14 +610,23 @@ function boot() {
     // 2024 Barcelona: mira alrededor · 2026 Xertica: manos a la cintura, listo · hoy Navana: saluda
     // la bola de cricket: sale del bate y rueda por la línea del tiempo hasta el final (si te mueves, desaparece)
     let ball = null;
-    const dropBall = () => { if (!ball) return; const b = ball; ball = null; gsap.killTweensOf(b); gsap.to(b, { opacity: 0, duration: .25, onComplete: () => b.remove() }); };
+    let taj = null;
+    const dropBall = () => { if (taj) { const q = taj; taj = null; gsap.killTweensOf(q); gsap.to(q, { opacity: 0, duration: .25, onComplete: () => q.remove() }); }
+      if (!ball) return; const b = ball; ball = null; gsap.killTweensOf(b); gsap.to(b, { opacity: 0, duration: .25, onComplete: () => b.remove() }); };
+    // el Taj Mahal: plataforma, cuerpo con arco, domo con remate, domos chicos y dos minaretes
+    const TAJ = "M0 46H60M14 46V26H46V46M26 46V36Q30 30 34 36V46M20 26Q20 14 30 8Q40 14 40 26M30 8V3M15 26Q17 21 19 26M41 26Q43 21 45 26M5 46V14M55 46V14M3 14Q5 9 7 14ZM53 14Q55 9 57 14Z";
     const rollBall = () => { dropBall(); const r = railEl.getBoundingClientRect(), b = document.createElement("i"); b.className = "pato-ball"; $(".pato-layer").append(b); ball = b;
-      const x0 = pato.pos.x + 22 * pato.k, y = r.top - 4, d = Math.max(0, r.right - x0);
-      gsap.set(b, { x: x0, y: y - 30 * pato.k });
-      gsap.timeline().to(b, { x: r.right, duration: 1 + d / 520, ease: "power2.out" })
+      const k = pato.k, W = 60 * k, tx = r.right - W, x0 = pato.pos.x + 22 * k, y = r.top - 4, d = Math.max(0, tx - 4 - x0);
+      gsap.set(b, { x: x0, y: y - 30 * k });
+      // al llegar al final choca con la pared y sale algo de la India
+      gsap.timeline().to(b, { x: tx - 4, duration: 1 + d / 520, ease: "power2.out" }).to(b, { x: tx - 14 * k, duration: .3, ease: "power2.out" })
+        .add(() => { const t = document.createElementNS("http://www.w3.org/2000/svg", "svg"); t.setAttribute("class", "pato-taj"); t.setAttribute("viewBox", "-2 0 64 47"); t.setAttribute("aria-hidden", "true");
+          t.innerHTML = `<path d="${TAJ}"/>`; $(".pato-layer").append(t); taj = t;
+          gsap.set(t, { x: tx, y: y + 4 - 47 * k, width: W + 2 * k, height: 47 * k, transformOrigin: "50% 100%" });
+          gsap.fromTo(t, { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: .7, ease: "back.out(1.6)" }); S?.chime(5); }, "<")
         .to(b, { keyframes: [{ y, duration: .25, ease: "power2.in" }, { y: y - 14, duration: .2, ease: "power2.out" }, { y, duration: .2, ease: "power2.in" }, { y: y - 5, duration: .12 }, { y, duration: .12 }] }, 0);
       S?.roll(1 + d / 520); };
-    const YEAR = [() => pato.chef(), () => pato.chart(() => S?.blip(1500, .03, .08)), () => pato.cricket(rollBall), () => pato.torero(), () => pato.demo(), () => pato.campfire()];
+    const YEAR = [() => pato.chef(), () => pato.chart(() => S?.blip(1500, .03, .08)), () => pato.cricket(rollBall), () => pato.torero(), () => pato.demo(i => S?.blip([523, 587, 659, 784, 1047][i - 1], .09, .1), () => S?.whoosh(true)), () => pato.campfire()];
     patoFree = () => pato.point(null);
     patoReady = () => stage !== "load" && !root.classList.contains("in-case") && +pato.svg.style.opacity > .5;
     let lastStep = 0, wasHop = false;
@@ -675,7 +684,7 @@ function boot() {
   gsap.set(".top > *, .kicker, .hint", { opacity: 0, y: 10 });
   if (pato) gsap.to(pato, { drawn: 1, duration: .7, ease: "power2.out" });
   gsap.to(cnt, { v: 100, duration: location.search.includes("debug") ? 12 : 2.4, ease: "power1.inOut",
-    onUpdate: () => { const v = Math.min(cnt.v, 40 + loaded * 60); num.textContent = Math.round(v); ldV = v / 100; if (!pato) slide.set(ldV); },
+    onUpdate: () => { const v = cnt.v; /* avance continuo por tiempo: antes se topaba en 40% esperando el 3D y luego brincaba */ num.textContent = Math.round(v); ldV = v / 100; if (!pato) slide.set(ldV); },
     onComplete: () => {
       num.textContent = "100"; ldV = 1; if (!pato) slide.set(1);
       if (pato) gsap.delayedCall(DROP + .15, () => { pato.say(t("hi"), 1.2); pato.wave(2); }); // saluda ya abajo

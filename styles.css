@@ -38,6 +38,7 @@ img, video { display: block; max-width: 100%; }
 .pato-layer { position: fixed; inset: 0; z-index: 85; pointer-events: none; color: var(--ink); }
 .pato { position: absolute; left: 0; top: 0; overflow: visible; will-change: transform; }
 .pato-hit { pointer-events: stroke; cursor: pointer; }
+.pato-taj { position: absolute; left: 0; top: 0; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
 .pato-ball { position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--accent); pointer-events: none; }
 .pato-say { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 0 100%; white-space: nowrap; pointer-events: none;
   font: 600 15px/1 var(--sans); padding: 8px 12px 9px; border-radius: 14px 14px 14px 3px; background: var(--ink); color: var(--paper); }
