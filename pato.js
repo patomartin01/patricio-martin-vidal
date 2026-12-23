@@ -12,6 +12,8 @@ window.Pato = (() => {
   const hose = (A, B, C) => { const q = [2 * B[0] - (A[0] + C[0]) / 2, 2 * B[1] - (A[1] + C[1]) / 2];
     return `M ${f(A[0])} ${f(A[1])} Q ${f(q[0])} ${f(q[1])} ${f(C[0])} ${f(C[1])}`; };
 
+  const ONE = [[20, -20], [27, -26], [29, -26], [29, -3], [32, -3], [32, 0], [22, 0], [22, -3], [25, -3], [25, -21], [21, -18]];
+  const SQ = [[20, -14], [25, -14], [34, -14], [34, -8], [34, -3], [34, 0], [27, 0], [20, 0], [20, -3], [20, -8], [20, -11]];
   const BASE = { hl: 12, kl: 0, hr: -12, kr: 0, sl: 24, el: 22, sr: -24, er: -22, lean: 0, head: 0 };
 
   class Pato {
@@ -25,7 +27,7 @@ window.Pato = (() => {
       this.lastAct = -1; this.idleWait = 10;
       this.phase = 0; this.walk = 0; this.facing = 1; this.t = 0;
       this.look = { x: 0, y: 0 }; this.blink = 1;
-      this.act = { sl: 0, el: 0, sr: 0, er: 0, head: 0, kr: 0, hr: 0, lean: 0, eyeX: 0, y: 0, spin: 0, pf: 0, b: 0, cape: 0, scr: 0, z: 0 }; this.angry = 0; // capas de actuación
+      this.act = { sl: 0, el: 0, sr: 0, er: 0, head: 0, kr: 0, hr: 0, lean: 0, eyeX: 0, y: 0, spin: 0, pf: 0, b: 0, cape: 0, scr: 0, z: 0, q: 0, sp: 0 }; this.angry = 0; // capas de actuación
       this.busy = false; this.idleFor = 0; this.visible = false;
 
       const svg = document.createElementNS(NS, "svg");
@@ -148,10 +150,16 @@ window.Pato = (() => {
       return this.play(tl);
     }
     // 2022, finanzas y Power BI: crecen tres barras y las señala
-    chart() {
-      this.cur?.kill(); const a = this.act, tl = gsap.timeline(); this.fx = "bars"; a.b = 0;
-      tl.to(a, { b: 1, duration: 1.2, ease: "back.out(1.4)" }).to(a, { sl: 40, el: -20, head: 6, duration: .35, ease: "power2.out" }, "-=.6")
-        .to(a, { el: -30, duration: .2 }).to(a, { el: -20, duration: .2 });
+    // 2022, el que cuadra los números: con martillo y cincel le da a un 1 hasta dejarlo cuadrado
+    chart(onHit) {
+      this.cur?.kill(); const a = this.act, tl = gsap.timeline(); this.fx = "one"; this.tool = "chisel"; a.b = 0; a.q = 0; a.sp = 0;
+      tl.to(a, { b: 1, duration: .6, ease: "back.out(1.8)" })
+        .to(a, { sr: 84, er: -38, sl: 126, el: -2, head: 8, lean: 6, duration: .35, ease: "power2.out" }, "-=.3");
+      for (let i = 1; i <= 4; i++) tl.to(a, { sl: 126, el: -2, duration: .22, ease: "power2.out" })
+        .to(a, { sl: 16, el: -32, duration: .08, ease: "power3.in" })
+        .add(() => { onHit?.(); this.sqv += .05; a.sp = 1; gsap.to(a, { sp: 0, duration: .3 }); })
+        .to(a, { q: i / 4, duration: .14, ease: "back.out(2)" }, "<");
+      tl.to(a, { sl: 0, el: 0, sr: 0, er: 0, head: 0, lean: 0, duration: .5, ease: "elastic.out(1, .6)" }, "+=.3").set(this, { tool: null });
       return this.play(tl);
     }
     // 2023, Mumbai: cricket. onHit avisa cuando le pega a la bola
@@ -291,7 +299,7 @@ window.Pato = (() => {
         + (grab ? 32 : wb > .04 && !air && !sit ? (-(this.wobDir || 0) * this.facing * 22 + Math.sin(this.t * 8) * 10) * wb : 0);
       const neck = at(hip, 180 + leanAll, 21 + breathe);
       const sh = at(neck, leanAll, 2.5);
-      const le = at(sh, sl, 12), lh = at(le, sl + el, 12), re = at(sh, sr, 12), rh = at(re, sr + er, 12);
+      const le = at(sh, sl, 12), lh = at(le, sl + el, 12), re = at(sh, sr, 12), rh = at(re, sr + er, 12); this._rh = rh;
       const hc = at(neck, 180 + leanAll + a.head * .6, 12);
       const R = 10.5;
       // cabeza ligeramente ovalada
@@ -332,6 +340,11 @@ window.Pato = (() => {
           + ` M ${f(e[0] + 5)} ${f(y - 2)} a 3.5 1.8 0 1 0 7 0 a 3.5 1.8 0 1 0 -7 0`; }
       if (t === "bat") { const m = at(h, ang, 6), e = at(h, ang, 22), o = at(e, ang + 90, 2.2), o2 = at(m, ang + 90, 1);
         return `M ${f(h[0])} ${f(h[1])} L ${f(e[0])} ${f(e[1])} M ${f(o2[0])} ${f(o2[1])} L ${f(o[0])} ${f(o[1])} L ${f(e[0])} ${f(e[1])}`; }
+      // martillo en la mano de enfrente; el cincel en la otra, siempre apuntando a la orilla de arriba del número
+      if (t === "chisel") { const e = at(h, ang, 10), a1 = at(e, ang + 90, 4.5), a2 = at(e, ang - 90, 3), r = this._rh || h, tp = this.oneTop();
+        const ca = Math.atan2(tp[0] - r[0], tp[1] - r[1]) * 180 / Math.PI, L = Math.min(14, Math.hypot(tp[0] - r[0], tp[1] - r[1]) - 1);
+        const c0 = at(r, ca + 180, 3), c1 = at(r, ca, L);
+        return `M ${f(h[0])} ${f(h[1])} L ${f(e[0])} ${f(e[1])} M ${f(a1[0])} ${f(a1[1])} L ${f(a2[0])} ${f(a2[1])} M ${f(c0[0])} ${f(c0[1])} L ${f(c1[0])} ${f(c1[1])}`; }
       if (t === "pointer") { const e = at(h, ang, 16); return `M ${f(h[0])} ${f(h[1])} L ${f(e[0])} ${f(e[1])}`; }
       if (t === "laptop") { const y = hip[1] - 1;
         return `M 3 ${f(y)} L 17 ${f(y)} M 17 ${f(y)} L 14 ${f(y - 11)}`; }
@@ -349,9 +362,16 @@ window.Pato = (() => {
       if (this.fx === "screen") { const s = a.scr, cx = 34, cy = -62, w = 26 * s, h = 17 * s;
         return s < .05 ? "" : `M ${f(cx - w / 2)} ${f(cy - h / 2)} h ${f(w)} v ${f(h)} h ${f(-w)} Z M ${f(cx - 3 * s)} ${f(cy - 4 * s)} l ${f(7 * s)} ${f(4 * s)} l ${f(-7 * s)} ${f(4 * s)} Z M ${cx} ${f(cy + h / 2)} v ${f(6 * s)}`; }
       if (this.fx === "fire") return "M 14 -1 L 32 -5 M 14 -5 L 32 -1";
+      if (this.fx === "one" && a.sp > .05) { const [x, y] = this.oneTop(), s = a.sp * 4; // chispas donde pega el cincel
+        return [-60, -20, 20].map(d => { const p = at([x, y - 1], 180 + d, 2), q = at([x, y - 1], 180 + d, 2 + s); return `M ${f(p[0])} ${f(p[1])} L ${f(q[0])} ${f(q[1])}`; }).join(" "); }
       return "";
     }
+    // el 1 y el cuadrado tienen los mismos 11 vértices: se pasa de uno a otro con a.q (a.b: qué tanto ha salido)
+    onePts() { const a = this.act, b = a.b, q = a.q;
+      return ONE.map(([x, y], i) => { const [sx, sy] = SQ[i]; return [27 + (x + (sx - x) * q - 27) * b, (y + (sy - y) * q) * b]; }); }
+    oneTop() { const p = this.onePts(); return [(p[1][0] + p[2][0]) / 2 - 2, Math.min(p[1][1], p[2][1])]; }
     propPath(h) {
+      if (this.fx === "one") return "M " + this.onePts().map(([x, y]) => `${f(x)} ${f(y)}`).join(" L ") + " Z";
       if (this.fx === "cape") { const s = this.act.cape * 8, [x, y] = h;
         return `M ${f(x)} ${f(y)} L ${f(x + 22)} ${f(y - 1)} Q ${f(x + 25 + s)} ${f(y + 12)} ${f(x + 20 + s * 1.6)} ${f(y + 25)} L ${f(x + 3 + s * .6)} ${f(y + 23)} Q ${f(x - 2)} ${f(y + 11)} ${f(x)} ${f(y)} Z`; }
       if (this.fx === "fire") { const fl = Math.sin(this.t * 13) * 1.6 + Math.sin(this.t * 7.3) * 1.2;

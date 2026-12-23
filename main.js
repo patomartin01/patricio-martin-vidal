@@ -617,7 +617,7 @@ function boot() {
       gsap.timeline().to(b, { x: r.right, duration: 1 + d / 520, ease: "power2.out" })
         .to(b, { keyframes: [{ y, duration: .25, ease: "power2.in" }, { y: y - 14, duration: .2, ease: "power2.out" }, { y, duration: .2, ease: "power2.in" }, { y: y - 5, duration: .12 }, { y, duration: .12 }] }, 0);
       S?.roll(1 + d / 520); };
-    const YEAR = [() => pato.chef(), () => pato.chart(), () => pato.cricket(rollBall), () => pato.torero(), () => pato.demo(), () => pato.campfire()];
+    const YEAR = [() => pato.chef(), () => pato.chart(() => S?.blip(1500, .03, .08)), () => pato.cricket(rollBall), () => pato.torero(), () => pato.demo(), () => pato.campfire()];
     patoFree = () => pato.point(null);
     patoReady = () => stage !== "load" && !root.classList.contains("in-case") && +pato.svg.style.opacity > .5;
     let lastStep = 0, wasHop = false;
