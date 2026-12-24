@@ -138,7 +138,9 @@ img, video { display: block; max-width: 100%; }
 .l-kind { font-size: 12px; color: var(--mute); }
 
 /* índice: la lista completa, con vista previa que sigue al cursor */
-.index { position: fixed; inset: 0; z-index: 30; background: var(--paper); overflow-y: auto; padding: calc(var(--edge) + 72px) var(--edge) 48px; }
+/* con el índice abierto la página de atrás no se mueve (en el cel el dedo seguía bajando la página debajo) */
+html:has(.index:not([hidden])) { overflow: hidden; }
+.index { position: fixed; inset: 0; z-index: 30; background: var(--paper); overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--edge) + 72px) var(--edge) 48px; }
 .rows { border-bottom: 1px solid var(--line); }
 .rows li { border-top: 1px solid var(--line); }
 .rows button { width: 100%; display: grid; grid-template-columns: 56px minmax(0, 1fr) 200px 120px; align-items: center; gap: 16px; padding: 6px 0; }

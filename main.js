@@ -252,17 +252,19 @@ function boot() {
   const pathG = p => clamp((p - PA) / ((PB - PA) / Math.max(1, nSteps - 1)), 0, nSteps - 1);
   const cum = W.reduce((a, w, i) => (a.push(a[i] + w / sumW), a), [0]);
   const track = $(".track"); const size = () => { track.style.height = sumW * innerHeight + "px"; }; size();
-  lenis = window.Lenis ? new Lenis({ lerp: .08, wheelMultiplier: .9 }) : null;
+  lenis = window.Lenis ? new Lenis({ lerp: .08, wheelMultiplier: .9, syncTouch: true, syncTouchLerp: .085, touchInertiaExponent: 1.5 }) /* en el cel el dedo también va suavizado: antes el scroll nativo y el imán de las tarjetas se peleaban */ : null;
   if (lenis) { lenis.stop(); gsap.ticker.add(time => lenis.raf(time * 1000)); gsap.ticker.lagSmoothing(0); }
   const maxY = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
   const pAt = y => { const u = clamp(y / maxY()); for (let i = 0; i < W.length; i++) if (u <= cum[i + 1] || i === W.length - 1) return i + clamp((u - cum[i]) / (W[i] / sumW)); return W.length; };
   const yAt = p => { const i = clamp(Math.floor(p), 0, W.length - 1); return (cum[i] + (p - i) * W[i] / sumW) * maxY(); };
-  let snapT = 0;
+  let snapT = 0, touchNav = false;
+  addEventListener("touchstart", () => { touchNav = true; }, { passive: true }); addEventListener("wheel", () => { touchNav = false; }, { passive: true });
   lenis?.on("scroll", () => { clearTimeout(snapT); snapT = setTimeout(() => {
     if (cur >= 0 || !index.hidden) return; const p = pAt(lenis.animatedScroll);
-    let tgt;
-    if (p >= CH.work - .3 && p <= CH.work + .99) tgt = stopP(Math.round(clamp((p - CH.work) * n - .5, 0, n - 1)));
-    else if (p >= PA - .12 && p <= PB + .06) tgt = pathP(Math.round(pathG(p)));
+    // con el dedo, el imán va a la siguiente tarjeta (o año) en la dirección del gesto; antes un deslizón corto regresaba a la misma
+    let tgt; const dir = lenis.direction || 0, pick = v => touchNav && dir ? (dir > 0 ? Math.ceil(v - .06) : Math.floor(v + .06)) : Math.round(v);
+    if (p >= CH.work - .3 && p <= CH.work + .99) tgt = stopP(clamp(pick((p - CH.work) * n - .5), 0, n - 1));
+    else if (p >= PA - .12 && p <= PB + .06) tgt = pathP(clamp(pick(pathG(p)), 0, nSteps - 1));
     else return;
     if (Math.abs(yAt(tgt) - lenis.animatedScroll) > 4) lenis.scrollTo(yAt(tgt), { duration: .9, easing: s => 1 - Math.pow(1 - s, 3) });
   }, 160); });
@@ -651,8 +653,8 @@ function boot() {
         tg = { x: r.left + r.width * (nSteps > 1 ? pathG(p) / (nSteps - 1) : 0), y: r.top }; walk = Math.abs(vel) > .02 ? 1 : 0;
         const pg = pathG(p), j = Math.round(pg); // al detenerse en un año, hace su gesto una vez
         if (Math.abs(vel) > .02 || Math.abs(pg - j) > .25) { if (yearDone >= 0) { pato.clearProps(); dropBall(); } yearDone = -1; } // al moverse guarda la utilería
-        else if (Math.abs(vel) < .004 && Math.abs(pg - j) < .06 && j !== yearDone && !pato.busy) { yearDone = j; pato.facing = 1; YEAR[j % YEAR.length]?.(); S?.chime(j); }
-        vis = sstep(CH.path + .1, CH.path + .22, p) * (1 - sstep(PB + .03, PB + .1, p)); }
+        else if (Math.abs(vel) < .004 && Math.abs(pg - j) < .06 && j !== yearDone && !pato.busy && index.hidden) { yearDone = j; pato.facing = 1; YEAR[j % YEAR.length]?.(); S?.chime(j); }
+        vis = sstep(CH.path + .1, CH.path + .22, p) * (1 - sstep(PB + .03, PB + .1, p)) * (index.hidden ? 1 : 0); }
       else if (p > CH.contact + .05) { tg = onWord($(".talk > span")); vis = sstep(CH.contact + .1, CH.contact + .3, p);
         if (!wrote && vis > .9) { wrote = true; pato.say(t("write"), 2.4); pato.wave(2); } }
       else { tg = { x: pato.pos.x, y: pato.pos.y }; vis = 0; }
