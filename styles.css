@@ -273,8 +273,10 @@ html:has(.index:not([hidden])) { overflow: hidden; }
   .stop { grid-template-columns: 1fr; } .st-kind { text-align: left; } .st-n { padding: 0; } .st-name { white-space: normal; font-size: clamp(36px, 11vw, 56px); }
   .top { grid-template-columns: 1fr auto; }
   .role, .where, .nav > a { display: none; }
-  .nav { gap: 12px; }
-  .ctrls .boom { display: none; } /* en celular solo queda la luz */
+  .nav { gap: 10px; } .name { white-space: nowrap; }
+  @media (max-width: 400px) { .nav { gap: 8px; } .name { font-size: 13px; } .ctrls button { width: 30px; } }
+  @media (max-width: 345px) { .name { white-space: normal; } } /* bocina + luz caben junto al nombre en celulares angostos */
+  /* en celular también va la bocina (antes solo quedaba la luz y no había cómo prender el audio) */
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hint, .work-hint { display: none; }
   .rows button { grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; padding: 14px 0; }
