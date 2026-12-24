@@ -252,7 +252,7 @@ function boot() {
   const pathG = p => clamp((p - PA) / ((PB - PA) / Math.max(1, nSteps - 1)), 0, nSteps - 1);
   const cum = W.reduce((a, w, i) => (a.push(a[i] + w / sumW), a), [0]);
   const track = $(".track"); const size = () => { track.style.height = sumW * innerHeight + "px"; }; size();
-  lenis = window.Lenis ? new Lenis({ lerp: .08, wheelMultiplier: .9, syncTouch: true, syncTouchLerp: .085, touchInertiaExponent: 1.5 }) /* en el cel el dedo también va suavizado: antes el scroll nativo y el imán de las tarjetas se peleaban */ : null;
+  lenis = window.Lenis ? new Lenis({ lerp: .08, wheelMultiplier: .9, syncTouch: true, syncTouchLerp: .12, touchInertiaExponent: 1.5 }) /* en el cel el dedo también va suavizado: antes el scroll nativo y el imán de las tarjetas se peleaban */ : null;
   if (lenis) { lenis.stop(); gsap.ticker.add(time => lenis.raf(time * 1000)); gsap.ticker.lagSmoothing(0); }
   const maxY = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
   const pAt = y => { const u = clamp(y / maxY()); for (let i = 0; i < W.length; i++) if (u <= cum[i + 1] || i === W.length - 1) return i + clamp((u - cum[i]) / (W[i] / sumW)); return W.length; };
@@ -345,12 +345,16 @@ function boot() {
   const HERO = { pos: [0, .2, Z0 + 18], at: [0, .2, Z0 - 2] };
   const mix = (a, b, k) => ({ pos: a.pos.map((v, j) => lerp(v, b.pos[j], k)), at: a.at.map((v, j) => lerp(v, b.at[j], k)) });
   // g: en qué proyecto va la cámara (entero = detenida en él); se queda quieta la mitad del tramo de cada uno
-  const gAt = p => { const u = clamp((p - CH.work) * n - .5, 0, n - 1), f = Math.floor(u); return f >= n - 1 ? n - 1 : f + sstep(.3, .7, u - f); };
+  const gAt = p => { const u = clamp((p - CH.work) * n - .5, 0, n - 1), f = Math.floor(u); return mobile() ? u : f >= n - 1 ? n - 1 : f + sstep(.3, .7, u - f); };
+  // en el cel los proyectos van en una rueda 3D (tipo rolodex) que gira con el pulgar; la cámara se queda fija frente a ella
+  const WR = 2.6, WSTEP = (SH + .3) / WR, WY = .2, XA = new THREE.Vector3(1, 0, 0), wv = new THREE.Vector3(), wq = new THREE.Quaternion();
+  const wheelPose = () => ({ pos: [0, WY, Z0 + stopD()], at: [0, WY, Z0] });
   const stopP = i => CH.work + (i + .5) / n;
   const home = p => {
-    if (p < CH.work) return mix(HERO, stopPose(0), sstep(CH.work - .75, CH.work, p));
-    if (p < CH.work + 1) { const g = gAt(p), i = Math.floor(g); return i >= n - 1 ? stopPose(n - 1) : mix(stopPose(i), stopPose(i + 1), g - i); }
-    const a = stopPose(n - 1), q = p - CH.work - 1, k = sstep(0, .5, q), z = a.pos[2] - q * 14;
+    const M = mobile();
+    if (p < CH.work) return mix(HERO, M ? wheelPose() : stopPose(0), sstep(CH.work - .75, CH.work, p));
+    if (p < CH.work + 1) { if (M) return wheelPose(); const g = gAt(p), i = Math.floor(g); return i >= n - 1 ? stopPose(n - 1) : mix(stopPose(i), stopPose(i + 1), g - i); }
+    const a = M ? wheelPose() : stopPose(n - 1), q = p - CH.work - 1, k = sstep(0, .5, q), z = a.pos[2] - q * 14;
     return { pos: [lerp(a.pos[0], 0, k), lerp(a.pos[1], .2, k), z], at: [lerp(a.at[0], 0, k), lerp(a.at[1], .2, k), z - 20] };
   };
   // pose dentro del caso: la pantalla llena la vista; al bajar por la historia se aleja y sube
@@ -430,6 +434,8 @@ function boot() {
       s.h += ((i === hover ? 1 : 0) - s.h) * (1 - Math.exp(-8 * dt));
       const d = camera.position.z - m.position.z;
       let o = sstep(-.5, 3, d) * (1 - sstep(48, 60, d)) * intro.k * (1 - sstep(CH.path, CH.path + .25, p)) * lerp(1, lerp(.5, 1, fw), wk);
+      const kW = mobile() ? sstep(CH.work - .6, CH.work - .1, p) : 0, wt = (i - g) * WSTEP;
+      if (kW) o *= 1 - sstep(1.2, 1.7, Math.abs(wt)) * kW;
       if (inCase || fly.k < 1 && dark.v > .01) o *= focus ? 1 : 1 - dark.v;
       s.u.uO.value = o; m.visible = o > .002;
       // flotar suave en casa; quieta y de frente en el caso
@@ -437,6 +443,7 @@ function boot() {
       m.position.set(s.home.x, s.home.y + Math.sin(time * .7 + i * 1.7) * .08 * fl, s.home.z);
       if (focus) tq.identity(); else { m4.lookAt(camera.position, m.position, up); tq.setFromRotationMatrix(m4); tq.slerp(new THREE.Quaternion(), .55 + .45 * fw); }
       m.quaternion.slerp(tq, 1 - Math.exp(-5 * dt));
+      if (kW) { wv.set(0, WY - Math.sin(wt) * WR, Z0 - WR + Math.cos(wt) * WR); m.position.lerp(wv, kW); wq.setFromAxisAngle(XA, wt); m.quaternion.slerp(wq, kW); }
       m.scale.setScalar(1 + s.h * .07 * (1 - fw));
       s.u.uBend.value = focus ? 0 : clamp(vel * .5, -.6, .6);
       s.u.uShift.value = focus ? 0 : clamp(vel * .004, -.01, .01);
@@ -458,7 +465,8 @@ function boot() {
     setBeat(B.work, sstep(CH.work - .5, CH.work - .1, p) * (1 - sstep(CH.work + .99, CH.work + 1.12, p)), 1);
     // la parada: número, nombre y tipo del proyecto al frente; se desvanece mientras la cámara viaja
     const si = Math.round(g);
-    if (si !== stopShown) { stopShown = si; const q = P[si];
+    if (si !== stopShown) { if (mobile() && stopShown >= 0 && cur < 0 && p > CH.work - .1 && p < CH.work + 1) { S?.blip(1900, .025, .03); navigator.vibrate?.(4); }
+      stopShown = si; const q = P[si];
       stN.textContent = `${pad(si + 1)} / ${pad(n)}`; stName.textContent = q.name; stKind.textContent = [tp(q, "kind"), q.org].filter(Boolean).join(" — ");
       gsap.fromTo([stName, stKind, stN], { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .7, stagger: .05, ease: "expo.out", overwrite: true }); }
     stop.style.opacity = (1 - sstep(.08, .32, Math.abs(g - si))).toFixed(3);
