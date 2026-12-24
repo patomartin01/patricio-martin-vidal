@@ -1,7 +1,7 @@
 // Textos en español (default) e inglés. Solo hechos del CV, de archivos o que Pato dijo.
 window.I18N = {
   es: {
-    title: "Patricio Martín Vidal · Construyo con IA",
+    title: "Patricio Martín Vidal",
     desc: "Entiendo cómo funciona un negocio por dentro y construyo lo que lo lleva al siguiente nivel.",
     skip: "Saltar al trabajo",
     navWork: "Proyectos", navPath: "Camino", navContact: "Contacto",
@@ -40,7 +40,7 @@ window.I18N = {
     mad: "¡Ya estuvo!"
   },
   en: {
-    title: "Patricio Martín Vidal · I build with AI",
+    title: "Patricio Martín Vidal",
     desc: "I understand how a business works from the inside, and I build what takes it to the next level.",
     skip: "Skip to work",
     navWork: "Projects", navPath: "Path", navContact: "Contact",
