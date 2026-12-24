@@ -393,8 +393,9 @@ function boot() {
 
   // ---------- cuadro a cuadro ----------
   let sm = 0, prev = 0, vel = 0, stopShown = -1, patoTick = null; const intro = { k: 0 };
-  const railEl = $("#rail"), railFill = $(".rail-fill"), ticks = $$("#rail .tick"), stepEls = $$("#steps li");
-  ticks.forEach(b => b.addEventListener("click", () => goTo(pathP(+b.dataset.j))));
+  // al cambiar de idioma la línea se reconstruye (buildSteps): se leen los nodos en vivo, si no se congela con los viejos
+  const railEl = $("#rail"), ticks = railEl.getElementsByClassName("tick"), stepEls = $("#steps").children;
+  railEl.addEventListener("click", e => { const b = e.target.closest(".tick"); if (b) goTo(pathP(+b.dataset.j)); });
   const stop = $(".stop"), stN = $(".st-n"), stName = $(".st-name"), stKind = $(".st-kind");
   const tq = new THREE.Quaternion(), m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
   window.__world = { screens, pAt, yAt, goTo, open, close, jump: p => lenis ? lenis.scrollTo(yAt(p), { immediate: true, force: true }) : scrollTo(0, yAt(p)), get p() { return sm; } };
@@ -464,9 +465,9 @@ function boot() {
     if (hover >= 0 && !(p < CH.work + .99)) { hover = -1; showLabel(-1); }
     // camino: la línea se llena hasta el año en curso; el año sube mientras el siguiente entra por abajo
     const pg = pathG(p);
-    railFill.style.transform = `scaleX(${(nSteps > 1 ? pg / (nSteps - 1) : 1).toFixed(4)})`;
-    ticks.forEach((b, j) => { b.classList.toggle("on", j <= pg + .5); b.classList.toggle("cur", Math.round(pg) === j); });
-    stepEls.forEach((li, j) => { const d = pg - j;
+    railEl.firstElementChild.style.transform = `scaleX(${(nSteps > 1 ? pg / (nSteps - 1) : 1).toFixed(4)})`;
+    [...ticks].forEach((b, j) => { b.classList.toggle("on", j <= pg + .5); b.classList.toggle("cur", Math.round(pg) === j); });
+    [...stepEls].forEach((li, j) => { const d = pg - j;
       li.style.opacity = (1 - sstep(.12, .4, Math.abs(d))).toFixed(3); li.style.transform = `translateY(${(-d * 48).toFixed(1)}px)`; });
 
     patoTick?.(dt, p);
