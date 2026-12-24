@@ -2,7 +2,7 @@
 window.I18N = {
   es: {
     title: "Patricio Martín Vidal · Construyo con IA",
-    desc: "Patricio Martín Vidal construye herramientas y agentes de IA que le quitan trabajo manual a los equipos. Ciudad de México.",
+    desc: "Entiendo cómo funciona un negocio por dentro y construyo lo que lo lleva al siguiente nivel.",
     skip: "Saltar al trabajo",
     navWork: "Proyectos", navPath: "Camino", navContact: "Contacto",
     soundOn: "Sonido sí", soundOff: "Sonido no", soundAct: "Activar sonido", soundMute: "Silenciar", soundHi: "Con sonido.", soundBye: "Silencio.", lightOff: "Apagar la luz", lightOn: "Prender la luz", darkHi: "A oscuras.", lightHi: "Luz.",
@@ -41,7 +41,7 @@ window.I18N = {
   },
   en: {
     title: "Patricio Martín Vidal · I build with AI",
-    desc: "Patricio Martín Vidal builds AI tools and agents that take manual work off teams. Mexico City.",
+    desc: "I understand how a business works from the inside, and I build what takes it to the next level.",
     skip: "Skip to work",
     navWork: "Projects", navPath: "Path", navContact: "Contact",
     soundOn: "Sound on", soundOff: "Sound off", soundAct: "Turn sound on", soundMute: "Mute", soundHi: "Sound on.", soundBye: "Quiet.", lightOff: "Turn the light off", lightOn: "Turn the light on", darkHi: "Lights out.", lightHi: "Light.",
